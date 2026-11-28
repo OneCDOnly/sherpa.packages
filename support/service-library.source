@@ -45,6 +45,7 @@ InitLibrary()
 		r_git_cmd=/opt/bin/git
 		r_gnu_find_cmd=/opt/bin/find
 		r_gnu_less_cmd=/opt/bin/less
+		r_gnu_more_cmd=/opt/bin/more
 		r_gnu_nice_cmd=/opt/bin/nice
 		r_gnu_sed_cmd=/opt/bin/sed
 		r_gnu_stty_cmd=/opt/bin/stty
@@ -52,6 +53,7 @@ InitLibrary()
 		readonly r_git_cmd
 		readonly r_gnu_find_cmd
 		readonly r_gnu_less_cmd
+		readonly r_gnu_more_cmd
 		readonly r_gnu_nice_cmd
 		readonly r_gnu_sed_cmd
 		readonly r_gnu_stty_cmd
@@ -178,9 +180,9 @@ InitLibrary()
 			readonly r_full_datetime_format
 			readonly r_qpkg_version
 
-		ConfirmVarIsDefined r_default_vol_mount_point "${r_default_vol_mount_point:-}" "$e_nopth" || return
-		ConfirmVarIsDefined r_qpkg_path "${r_qpkg_path:-}" "$e_nopth" || return
-		ConfirmVarIsDefined r_qpkg_version "${r_qpkg_version:-}" "$e_noval" || return
+		ConfirmIsVarDefined r_default_vol_mount_point "${r_default_vol_mount_point:-}" "$e_nopth" || return
+		ConfirmIsVarDefined r_qpkg_path "${r_qpkg_path:-}" "$e_nopth" || return
+		ConfirmIsVarDefined r_qpkg_version "${r_qpkg_version:-}" "$e_noval" || return
 
 	export PATH=$r_opkg_path:$(/bin/sed "s|$r_opkg_path||" <<< "$PATH")
 
@@ -191,6 +193,7 @@ InitLibrary()
 	SetOsFirmwareVer
 	SetHardwarePlatform
 	LoadUserVarDefaults
+
 	InitService				# Located in each parent QPKG service-script. Service-script variables will override those set in LoadUserVarDefaults().
 
 	curl_insecure_opt=''
@@ -198,6 +201,17 @@ InitLibrary()
 	get_remote_filename_timeout_seconds=5
 	new_env=false
 	pyver=''
+
+	# KLUDGE: below is temporary until all service-scripts are updated with $check_port_name.
+
+	if IsNtVarDefined check_port_name; then
+		if IsVarDefined ui_port || IsVarDefined get_ui_port_cmd || IsVarDefined ui_port_secure || IsVarDefined get_ui_port_secure_cmd; then
+			check_port_name=UI
+		elif IsVarDefined daemon_port || IsVarDefined get_daemon_port_cmd; then
+			check_port_name=daemon
+		fi
+	fi
+
 	MakePaths
 	EnsureConfigFileExists
 	EnsureVirtualConfigFileExists
@@ -226,6 +240,8 @@ InitLibrary()
 
 LoadUserVarDefaults()
 	{
+
+	# This is a type _ service-script.
 
 	# NOTE: default session variables are set below, but may be customised in the InitService() function for each QPKG. If a variable is set to a non-default value, any later variable using it must be recalculated (uncomment these lines).
 
@@ -324,7 +340,7 @@ LoadUserVarDefaults()
 			# Default
 				run_daemon_in_screen_session=false
 
-			# Custom
+			# Typical
 				# run_daemon_in_screen_session=true
 
 		# > If 'true', PyPI package processing errors won't be shown in service log.
@@ -337,7 +353,16 @@ LoadUserVarDefaults()
 
 	# >>> Values (independent) <<<
 
-		# > The IPv4 address the daemon listens-on.
+		# > The port name to test for active status. Either 'daemon' or 'UI'. Testing the UI port is generally preferable.
+
+			# Default
+				check_port_name=undefined
+
+			# Typical
+				# check_port_name=daemon
+				# check_port_name=UI
+
+		# > IPv4 address the daemon listens-on.
 
 			# Default
 				daemon_listening_address=undefined
@@ -355,6 +380,15 @@ LoadUserVarDefaults()
 
 			# Custom
 				# daemon_port=
+
+		# > Daemon uses this port transport-layer protocol.
+
+			# Default
+				daemon_port_tlprotocol=undefined
+
+			# Typical
+				# daemon_port_tlprotocol=tcp
+				# daemon_port_tlprotocol=udp
 
 		# > If non-zero, daemon proc is "niced" to this value on-launch. Allowable values are: -20 to 19.
 
@@ -398,7 +432,7 @@ LoadUserVarDefaults()
 			# Custom
 				# source_url_arch=
 
-		# > If daemon failed to 'start', try to 'start' again this many times. Zero means only try to start once.
+		# > If daemon failed to 'start', try to 'start' again this many times. Zero: only try to start once.
 
 			# Default
 				start_retries=0
@@ -428,6 +462,15 @@ LoadUserVarDefaults()
 			# Custom
 				# ui_port=
 
+		# > Daemon proc uses this port transport-layer protocol.
+
+			# Default
+				ui_port_tlprotocol=undefined
+
+			# Typical
+				# ui_port_tlprotocol=tcp
+				# ui_port_tlprotocol=udp
+
 		# > The secure (HTTPS) port the UI listens-on.
 
 			# Default
@@ -435,6 +478,15 @@ LoadUserVarDefaults()
 
 			# Custom
 				# ui_port_secure=
+
+		# > Daemon proc uses this port transport-layer protocol.
+
+			# Default
+				ui_port_secure_tlprotocol=undefined
+
+			# Typical
+				# ui_port_secure_tlprotocol=tcp
+				# ui_port_secure_tlprotocol=udp
 
 		# > Pause for this many seconds after process `kill` to confirm PID is still dead, but only if $recheck_daemon_pid_after_kill is 'true'. This value is adaptive (increases with system load average).
 
@@ -719,7 +771,6 @@ LoadUserVarDefaults()
 			# Typical
 				# export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 				# export TMPDIR=$qpkg_temp_path
-				# cd "$qpkg_working_path"
 
 			# Custom
 				# export HOME=
@@ -954,7 +1005,7 @@ StopQpkgLibrary()
 StatusQpkgLibrary()
 	{
 
-	# The following only checks for daemon services, and only HTTP/S port responses (where-applicable).
+	# The following only checks for daemon services, and only TCP port responses (where-applicable).
 	# Any other status checks must be customised for the application and placed in StatusQpkgCustom() in the QPKG service-script.
 
 	# NOTE: Processing will terminate in this function (no-return).
@@ -963,24 +1014,20 @@ StatusQpkgLibrary()
 		IsDaemonInScreen && ShowScreenState
 		ShowDaemonState
 
-		if IsDaemonActive; then
-			if IsWebUi; then
-				LoadPorts app
+		IsDaemonActive || exit
 
-				if ! WatchForPortsActive; then
-					Display '! no response from port(s)'
+		if IsPorts; then
+			LoadPorts app
 
-					exit 1
-				fi
-			fi
+			WatchForPortsActive && return
+
+			Display '! no response from port(s)'
 		else
-			exit 1
+			exit
 		fi
-	else
-		exit 1
 	fi
 
-	exit 0
+	exit 1
 
 	}
 
@@ -1042,9 +1089,9 @@ CreateVirtualPythonEnv()
 	#	$new_env = true: new virtual environment was created.
 	#			 = false: a virtual environment already exists.
 
-	ConfirmVarIsDefined qpkg_pip_path "${qpkg_pip_path:-}" "$e_nopth" || return
-	ConfirmVarIsDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
-	ConfirmVarIsDefined qpkg_venv_path "${qpkg_venv_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined qpkg_pip_path "${qpkg_pip_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined qpkg_venv_path "${qpkg_venv_path:-}" "$e_nopth" || return
 
 	local a
 	local b
@@ -1073,7 +1120,7 @@ CreateVirtualPythonEnv()
 
 	}
 
-ConfirmVarIsDefined()
+ConfirmIsVarDefined()
 	{
 
 	# Inputs: (local)
@@ -1115,22 +1162,25 @@ StartDaemon()
 		return
 	fi
 
-	if IsWebUi; then
-		LoadPorts app || return
+	if IsPorts; then
+		LoadPorts app
 		CheckPortsAvailable || return
 	fi
 
 	local -i c
 	local a
 	local b
+	local failed
+	local msg
 
 	a='start daemon'
 	b=$daemon_launch_cmd
 	c=0
+	msg=''
 
-	[[ -s $r_screen_log_pathfile ]] && DisplayRunAndLog "remove previous 'screen' session log" "/bin/rm -f '$r_screen_log_pathfile'" log:failure-only
+	IsVarDefined r_screen_log_pathfile && [[ -s $r_screen_log_pathfile ]] && /bin/rm "$r_screen_log_pathfile"
 
-	IsDaemonInScreen && a+=" (in 'screen' session)"
+	IsDaemonInScreen && a+=' (in screen session)'
 
 	if (( nice_daemon_to != 0 )) && (( nice_daemon_to >= -20 )) && (( nice_daemon_to <= 19 )) && [[ -x $r_gnu_nice_cmd ]]; then
 		b="$r_gnu_nice_cmd -n $nice_daemon_to sh -c '$daemon_launch_cmd'"
@@ -1138,10 +1188,12 @@ StartDaemon()
 	fi
 
 	if UsesConfig possible; then
-		ConfirmVarIsDefined qpkg_config_path "${qpkg_config_path:-}" "$e_nopth" || return
+		ConfirmIsVarDefined qpkg_config_path "${qpkg_config_path:-}" "$e_nopth" || return
 	fi
 
 	while true; do
+		failed=false
+
 		IsDaemonInScreen && /bin/rm -f "$r_screen_log_pathfile"
 
 		if ! DisplayRunAndLog "$a" "$b" log:failure-only "$run_daemon_in_screen_session"; then
@@ -1154,7 +1206,7 @@ StartDaemon()
 			ShowScreenState
 
 			if IsNtScreenActive; then
-				DisplayAndCommitErrorToServiceLog "'screen' session inactive: there has been a launch failure"
+				DisplayAndCommitErrorToServiceLog 'screen session inactive: there has been a launch failure'
 				PauseForScreenLogFailedLaunch
 				AddFileToDebug "$r_screen_log_pathfile"
 
@@ -1169,8 +1221,16 @@ StartDaemon()
 		ShowDaemonState
 
 		if IsNtError; then
-			if ! IsDaemonActive || (IsWebUi && ! WatchForPortsActive); then
-				DisplayAndCommitWarnToServiceLog 'daemon PID check failed: there has been a post-launch failure'
+			if ! IsDaemonActive; then
+				failed=true
+				msg='daemon PID check failed'
+			elif (IsPorts && ! WatchForPortsActive); then
+				failed=true
+				msg='port check failed'
+			fi
+
+			if [[ $failed = true ]]; then
+				DisplayAndCommitWarnToServiceLog "$msg: there has been a post-launch failure"
 				IsDaemonInScreen && AddFileToDebug "$r_screen_log_pathfile"
 				StopDaemon
 				(( c++ ))
@@ -1300,9 +1360,9 @@ RefreshReleasePackageFiles()
 	#	$source_asset_url_match
 
 	if UsesReleasePackage possible; then
-		ConfirmVarIsDefined qpkg_repo_path "${qpkg_repo_path:-}" "$e_nopth" || return
-		ConfirmVarIsDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
-		ConfirmVarIsDefined source_asset_url "${source_asset_url:-}" "$e_nourl" || return
+		ConfirmIsVarDefined qpkg_repo_path "${qpkg_repo_path:-}" "$e_nopth" || return
+		ConfirmIsVarDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
+		ConfirmIsVarDefined source_asset_url "${source_asset_url:-}" "$e_nourl" || return
 	fi
 
 	local extract_release_package
@@ -1444,10 +1504,10 @@ CheckPortsAvailable()
 		DisplayAndCommitErrorToAllLogs "ports $ui_port or $ui_port_secure are already in-use"
 
 		a=$(/usr/sbin/lsof -i :$ui_port -Fp)
-		DisplayAndCommitInfoToAllLogs "process details for port $ui_port: $a: PID $([[ -n ${a:-} ]] && /bin/tr '\000' ' ' </proc/"${a/p/}"/cmdline)"
+		DisplayAndCommitInfoToAllLogs "process details for port $ui_port: $a: PID $([[ -n ${a:-} ]] && /bin/tr '\000' ' ' < /proc/"${a/p/}"/cmdline)"
 
 		a=$(/usr/sbin/lsof -i :$ui_port_secure -Fp)
-		DisplayAndCommitInfoToAllLogs "process details for secure port $ui_port_secure: PID $a: $([[ -n ${a:-} ]] && /bin/tr '\000' ' ' </proc/"${a/p/}"/cmdline)"
+		DisplayAndCommitInfoToAllLogs "process details for secure port $ui_port_secure: PID $a: $([[ -n ${a:-} ]] && /bin/tr '\000' ' ' < /proc/"${a/p/}"/cmdline)"
 
 		SetError; return
 	fi
@@ -1484,7 +1544,7 @@ ShowHelp()
 	DisplayAsHelp 'v, V, version' 'display the package version numbers'
 	Display
 	Display '[OPTION] may be one of the following:'
-	DisplayAsHelp 'd, D, debug, verbose' "execute the specified [ACTION] in debug mode"
+	DisplayAsHelp 'd, D, debug, verbose' 'execute the specified [ACTION] in debug mode'
 	Display
 
 	}
@@ -1506,8 +1566,8 @@ InstallVirtualPythonPackages()
 
 	IsVirtualPythonEnv || return 0
 	IsNtUpdate && IsNtAutoUpdate && [[ $new_env = false ]] && return 0
-	ConfirmVarIsDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
-	ConfirmVarIsDefined venv_pip_pathfile "${venv_pip_pathfile:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined qpkg_temp_path "${qpkg_temp_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined venv_pip_pathfile "${venv_pip_pathfile:-}" "$e_nopfi" || return
 
 	if IsNtVirtualPythonEnvFound; then
 		DisplayAndCommitErrorToServiceLog 'unable to install addons: virtual Python environment does not exist'
@@ -1630,7 +1690,7 @@ InstallVirtualPythonPackages()
 	fi
 
 	if IsSupportGetApplVersion; then
-		ConfirmVarIsDefined venv_python_pathfile "${venv_python_pathfile:-}" "$e_nopfi" || return
+		ConfirmIsVarDefined venv_python_pathfile "${venv_python_pathfile:-}" "$e_nopfi" || return
 
 		GetApplVersion
 
@@ -1684,7 +1744,7 @@ BackupConfig()
 	#	$qpkg_backup_pathfile
 	#	$r_qpkg_path
 
-	ConfirmVarIsDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi" || return
 
 	if ! DisplayRunAndLog 'update configuration backup' "/bin/tar --create --gzip --file='$qpkg_backup_pathfile' --directory='$r_qpkg_path'/config ." log:failure-only; then
 		SetError; return
@@ -1699,7 +1759,7 @@ RestoreConfig()
 	#	$qpkg_backup_pathfile
 	#	$r_qpkg_path
 
-	ConfirmVarIsDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi" || return
 
 	if [[ ! -f $qpkg_backup_pathfile ]]; then
 		DisplayAndCommitErrorToAllLogs "unable to restore configuration: no backup file was found"
@@ -1722,7 +1782,7 @@ ResetConfig()
 	#	$qpkg_config_default_pathfile
 	#	$r_qpkg_path
 
-	ConfirmVarIsDefined r_qpkg_path "${r_qpkg_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined r_qpkg_path "${r_qpkg_path:-}" "$e_nopth" || return
 
 	if IsVarDefined qpkg_config_default_pathfile; then
 		if ! DisplayRunAndLog 'reset configuration' "/bin/mv '$qpkg_config_default_pathfile' '$r_qpkg_path'; /bin/rm -rf '$r_qpkg_path'/config/*; /bin/mkdir -p '$(/usr/bin/dirname "$qpkg_config_default_pathfile")'; /bin/mv '$r_qpkg_path/$(/usr/bin/basename "$qpkg_config_default_pathfile")' '$qpkg_config_default_pathfile'" log:failure-only; then
@@ -1745,8 +1805,8 @@ MigrateConfig()
 
 	IsNtConfigMigrated || return
 
-	ConfirmVarIsDefined qpkg_config_pathfile "${qpkg_config_pathfile:-}" "$e_nopfi" || return
-	ConfirmVarIsDefined qpkg_config_default_pathfile "${qpkg_config_default_pathfile:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined qpkg_config_pathfile "${qpkg_config_pathfile:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined qpkg_config_default_pathfile "${qpkg_config_default_pathfile:-}" "$e_nopfi" || return
 
 	# KLUDGE: update old paths in application config (and default config).
 
@@ -1791,6 +1851,7 @@ LoadPorts()
 	#	$1 = source location of ports.
 
 	# Inputs: (global)
+	#	$get_daemon_listening_address_cmd
 	#	$get_daemon_port_cmd
 	#	$get_ui_listening_address_cmd
 	#	$get_ui_port_cmd
@@ -1798,6 +1859,7 @@ LoadPorts()
 	#	$r_qpkg_name
 
 	# Outputs: (global)
+	#	$daemon_listening_address
 	#	$daemon_port
 	#	$ui_listening_address
 	#	$ui_port
@@ -1828,22 +1890,21 @@ LoadPorts()
 			SetError; return
 	esac
 
-	# Always read these from the application configuration file.
+	# These are not stored in '/etc/config/qpkg.conf'
 
+	IsVarDefined get_daemon_listening_address_cmd && daemon_listening_address=$(eval "$get_daemon_listening_address_cmd")
 	IsVarDefined get_daemon_port_cmd && daemon_port=$(eval "$get_daemon_port_cmd")
 	IsVarDefined get_ui_listening_address_cmd && ui_listening_address=$(eval "$get_ui_listening_address_cmd")
 
 	# Validate port numbers.
 
-	ui_port=${ui_port//[!0-9]/}					# Strip all non-numerals.
-	{ [[ -z $ui_port ]] || (( ui_port < 0 || ui_port > 65535 )) ;} && ui_port=0
+	{ IsVarDefined daemon_port && IsPortValid $daemon_port ;} || daemon_port=0
+	{ IsVarDefined ui_port && IsPortValid $ui_port ;} || ui_port=0
+	{ IsVarDefined ui_port_secure && IsPortValid $ui_port_secure ;} || ui_port_secure=0
 
-	ui_port_secure=${ui_port_secure//[!0-9]/}	# Strip all non-numerals
-	{ [[ -z $ui_port_secure ]] || (( ui_port_secure < 0 || ui_port_secure > 65535 )) ;} && ui_port_secure=0
+	# Validate addresses.
 
-	daemon_port=${daemon_port//[!0-9]/}			# Strip all non-numerals.
-	{ [[ -z $daemon_port ]] || (( daemon_port < 0 || daemon_port > 65535 )) ;} && daemon_port=0
-
+	[[ -z $daemon_listening_address ]] && daemon_listening_address=undefined
 	[[ -z $ui_listening_address ]] && ui_listening_address=undefined
 
 	return 0
@@ -1931,10 +1992,10 @@ CloneGitRepo()
 
 	IsSourceGit || return 0
 
-	ConfirmVarIsDefined qpkg_repo_path "${qpkg_repo_path:-}" "$e_nopth" || return
-	ConfirmVarIsDefined source_git_branch "${source_git_branch:-}" "$e_nostr" || return
-	ConfirmVarIsDefined source_git_branch_depth "${source_git_branch_depth:-}" "$e_nostr" || return
-	ConfirmVarIsDefined source_git_url "${source_git_url:-}" "$e_nourl" || return
+	ConfirmIsVarDefined qpkg_repo_path "${qpkg_repo_path:-}" "$e_nopth" || return
+	ConfirmIsVarDefined source_git_branch "${source_git_branch:-}" "$e_nostr" || return
+	ConfirmIsVarDefined source_git_branch_depth "${source_git_branch_depth:-}" "$e_nostr" || return
+	ConfirmIsVarDefined source_git_url "${source_git_url:-}" "$e_nourl" || return
 
 	local active_branch
 	local branch_depth
@@ -2024,8 +2085,8 @@ CleanLocalRepo()
 
 	IsVarDefined qpkg_venv_path && [[ -d $qpkg_venv_path ]] && DisplayRunAndLog 'clean virtual Python environment' "/bin/rm -rf '$qpkg_venv_path'" log:failure-only
 	IsVarDefined qpkg_pip_path && [[ -d $qpkg_pip_path ]] && DisplayRunAndLog 'clean PyPI cache' "/bin/rm -rf '$qpkg_pip_path'" log:failure-only
-	[[ -s $r_appl_version_store_pathfile ]] && DisplayRunAndLog 'remove application version' "/bin/rm -f '$r_appl_version_store_pathfile'" log:failure-only
-	[[ -s $r_screen_log_pathfile ]] && DisplayRunAndLog "remove previous 'screen' session log" "/bin/rm -f '$r_screen_log_pathfile'" log:failure-only
+	IsVarDefined r_appl_version_store_pathfile && [[ -s $r_appl_version_store_pathfile ]] && /bin/rm "$r_appl_version_store_pathfile"
+	IsVarDefined r_screen_log_pathfile && [[ -s $r_screen_log_pathfile ]] && /bin/rm "$r_screen_log_pathfile"
 	IsVarDefined qpkg_temp_path && [[ -d $qpkg_temp_path ]] && DisplayRunAndLog 'clean temp path' "/bin/rm -rf '$qpkg_temp_path'" log:failure-only
 
 	MakePaths
@@ -2113,8 +2174,8 @@ UpdatePidPathFile()
 	# Outputs: (local)
 	#	stdout > $1
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_nostr" || return
 
 	local -i a
 
@@ -2138,7 +2199,7 @@ FindPid()
 	#	$? = 0 (found) or 1 (not found)
 	#	stdout = PID
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nostr" || return
 
 	local -a args
 	local -i loop_count
@@ -2285,7 +2346,7 @@ PauseForScreenLogFailedLaunch()
 
 	a=$(CalcAdaptiveSeconds "$wait_screen_update_seconds")
 
-	DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") for 'screen' log to be updated"
+	DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") for screen log to be updated"
 
 	for (( i = 1; i <= a; i++ )); do
 		/bin/sleep 1
@@ -2373,7 +2434,7 @@ WatchForDaemonProcStart()
 
 				if IsDaemonInScreen && IsNtScreenActive; then
 					DisplayAndCommitOutcomeToServiceLog abort
-					DisplayAndCommitErrorToServiceLog "'screen' session inactive: there has been a launch failure"
+					DisplayAndCommitErrorToServiceLog 'screen session inactive: there has been a launch failure'
 					false
 
 					exit	# Only this sub-shell.
@@ -2419,7 +2480,7 @@ WatchForFileToAppear()
 	#	$? = 0 : file was found
 	#	$? = 1 : file not found/timeout
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
 
 	local -i a
 	local -i i
@@ -2498,7 +2559,7 @@ DisplayFileInViewport()
 	#	$r_gnu_more_cmd
 	#	$useropt_verbose
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
 
 	/bin/sed -i '1{/^[[:space:]]*$/d};${/^[[:space:]]*$/d}' "$1"	# Remove first and last lines if empty: https://stackoverflow.com/a/11230764
 	[[ -s $1 ]] || return
@@ -2592,7 +2653,7 @@ CalcReportFirstColumnWidth()
 	# Outputs: (local)
 	#	stdout = width of report table first data column in characters.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
 	[[ -s $1 ]] || return
 
 	local a
@@ -2705,8 +2766,8 @@ DisplayRunAndLog()
 	# Inputs: (global)
 	#	$useropt_debug
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nostr" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_nocmd" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_nocmd" || return
 
 	local -i z
 	local a
@@ -2772,8 +2833,8 @@ Executer()
 	#	pathfile ($2) = commandstring ($1) stdout and stderr.
 	#	$? = $result_code of commandstring.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nocmd" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nocmd" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_nopfi" || return
 
 	local -i z
 	local exec_msg
@@ -2792,7 +2853,7 @@ Executer()
 	if [[ $useropt_debug = true ]]; then
 		exec_msg='{ exec'
 
-		[[ $run_in_screen = true ]] && exec_msg+=" (in 'screen' session)"
+		[[ $run_in_screen = true ]] && exec_msg+=' (in screen session)'
 		exec_msg+=':'
 
 		if IsHaveSingleQuote "$1"; then						# Change display quotes depending-on content quote chars.
@@ -2902,7 +2963,7 @@ AddFileToDebug()
 	# Outputs: (global)
 	#	$useropt_debug
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nofil" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nofil" || return
 
 	[[ -s $1 ]] || return
 
@@ -2931,7 +2992,7 @@ AddFileToDebug()
 FormatAsCommand()
 	{
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nocmd" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nocmd" || return
 
 	Display "command: '$1'"
 
@@ -2940,7 +3001,7 @@ FormatAsCommand()
 FormatAsResultAndStdout()
 	{
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_noval" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_noval" || return
 
 	echo "return code: '$1'"
 
@@ -2953,7 +3014,7 @@ FormatAsResultAndStdout()
 FormatAsPackageName()
 	{
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopnm" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopnm" || return
 
 	echo "'${1:-}'"
 
@@ -3070,43 +3131,78 @@ WatchForPortsActive()
 	{
 
 	# Inputs: (global)
+	#	$daemon_listening_address
 	#	$daemon_port
 	#	$ui_listening_address
 	#	$ui_port
 	#	$ui_port_secure
 
+	IsDaemon || return
+
 	local a
 
 	a=''
 
-	DisplayAndCommitInfoToServiceLog "UI listening address: $ui_listening_address"
+	DisplayAndCommitInfoToServiceLog "check port name: $check_port_name"
+	IsVarDefined daemon_listening_address && DisplayAndCommitInfoToServiceLog "daemon listening address: $daemon_listening_address"
+	IsVarDefined ui_listening_address && DisplayAndCommitInfoToServiceLog "UI listening address: $ui_listening_address"
 
-	if (( daemon_port != 0 )); then
-		DisplayAndCommitInfoToServiceLog "daemon port: $daemon_port"
+	if IsVarDefined check_port_name; then
+		case $check_port_name in
+			daemon)
+				ConfirmIsVarDefined daemon_port "${daemon_port:-}" "$e_noval" || return
 
-		if IsPortResponds $daemon_port; then
-			a="daemon port $daemon_port"
-		fi
+				DisplayAndCommitInfoToServiceLog "daemon port: $daemon_port"
+
+				# Disable for now, need to add port checks for TCP/UDP and process name.
+#				if IsPortResponds $daemon_port; then
+#					a="daemon port $daemon_port"
+#				fi
+return 0
+				;;
+			UI)
+				DisplayAndCommitInfoWaitToServiceLog 'HTTPS port enabled'
+
+				if IsSSLEnabled; then
+					DisplayAndCommitOutcomeToServiceLog true
+				else
+					DisplayAndCommitOutcomeToServiceLog false
+				fi
+
+				if IsSSLEnabled; then
+					ConfirmIsVarDefined ui_port_secure "${ui_port_secure:-}" "$e_noval" || return
+
+					if (( ui_port_secure != 0 )); then
+						DisplayAndCommitInfoToServiceLog "HTTPS port: $ui_port_secure"
+
+						if IsPortSecureResponds $ui_port_secure; then
+							a="HTTPS port $ui_port_secure"
+						fi
+					else
+						:
+
+						return 1
+					fi
+				else
+					ConfirmIsVarDefined ui_port "${ui_port:-}" "$e_noval" || return
+
+					DisplayAndCommitInfoToServiceLog "HTTP port: $ui_port"
+
+					if IsPortResponds $ui_port; then
+						[[ -n $a ]] && a+=' and '
+						a+="HTTP port $ui_port"
+					fi
+				fi
+				;;
+			*)
+				: # No check method has been set.
+
+				return
+		esac
 	else
-		DisplayAndCommitInfoWaitToServiceLog 'HTTPS port enabled'
+		: # no ports to check.
 
-		if IsSSLEnabled; then
-			DisplayAndCommitOutcomeToServiceLog true
-			DisplayAndCommitInfoToServiceLog "HTTPS port: $ui_port_secure"
-
-			if IsPortSecureResponds $ui_port_secure; then
-				a="HTTPS port $ui_port_secure"
-			fi
-		else
-			DisplayAndCommitOutcomeToServiceLog false
-		fi
-
-		DisplayAndCommitInfoToServiceLog "HTTP port: $ui_port"
-
-		if IsPortResponds $ui_port; then
-			[[ -n $a ]] && a+=' and '
-			a+="HTTP port $ui_port"
-		fi
+		return
 	fi
 
 	if [[ -z $a ]]; then
@@ -3144,7 +3240,7 @@ RenameSharedObjectFile()
 
 	# Must check 3 possible module locations.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nofil" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nofil" || return
 
 	if [[ -s $(GetModulePath)/$(GetOriginalModuleSOFilename "_$1") ]]; then
 		/bin/mv "$(GetModulePath)/$(GetOriginalModuleSOFilename "_$1")" "$(GetModulePath)/$(GetFixedModuleSOFilename "_$1")"
@@ -3391,8 +3487,8 @@ GetKeyFromYAML()						# unused-ignore
 	#	stdout = value.
 	#	$? = 0 if key was found, !0 if not.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_noval" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_noval" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_nopfi" || return
 
 	[[ -s $2 ]] || return
 
@@ -3413,8 +3509,8 @@ GetKeyFromTOML()						# unused-ignore
 	#	stdout = value.
 	#	$? = 0 if key was found, !0 if not.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_noval" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_noval" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_nopfi" || return
 
 	[[ -s $2 ]] || return
 
@@ -3437,9 +3533,9 @@ GetKeyFromPyload()
 	#   $? = 1 : file/section/variable not found
 	#   stdout = variable value
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nonam" || return
-	ConfirmVarIsDefined 2 "${2:-}" "$e_novar" || return
-	ConfirmVarIsDefined 3 "${3:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nonam" || return
+	ConfirmIsVarDefined 2 "${2:-}" "$e_novar" || return
+	ConfirmIsVarDefined 3 "${3:-}" "$e_nopfi" || return
 
 	if [[ ! -s $3 ]]; then
 		echo false
@@ -3882,16 +3978,48 @@ IsReleaseAnArchive()
 	# Outputs: (local)
 	#	$? = true/false
 
-	IsVarDefined package_is_exec && [[ $package_is_exec = false ]]
+	[[ $package_is_exec = false ]]
 
 	}
 
-IsWebUi()
+IsPorts()
+	{
+
+	# Does application present any ports?
+
+	IsVarDefined check_port_name
+
+	}
+
+IsWebUiPorts()
 	{
 
 	# Does application daemon present a web UI?
 
-	IsVarDefined get_ui_port_cmd || IsVarDefined get_ui_port_secure_cmd || IsVarDefined get_ui_listening_address_cmd || IsVarDefined ui_listening_address || (( ui_port != 0 || ui_port_secure != 0 ))
+	IsPortValid $ui_port || IsPortValid $ui_port_secure
+
+	}
+
+IsDaemonPort()
+	{
+
+	# Does application daemon present a port?
+
+	IsPortValid $daemon_port
+
+	}
+
+IsPortListening()
+	{
+
+	# Is application listening on either UDP or TCP on specified port?
+	# Can't check UDP ports with `curl`, so use `lsof` instead.
+
+	# TODO
+
+	true
+
+#	IsPortValid $daemon_port
 
 	}
 
@@ -4044,7 +4172,7 @@ ShowScreenState()
 
 	local msg
 
-	msg="'screen' PID:"
+	msg='screen PID:'
 
 	if IsScreenActive; then
 		[[ -s $r_screen_pid_pathfile ]] && DisplayAndCommitInfoToServiceLog "$msg $(< "$r_screen_pid_pathfile")"
@@ -4316,7 +4444,7 @@ UsesConfig()
 	#	$? = 0 : true
 	#	$? = 1 : false
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nostr" || return
 
 	case $1 in
 		possible)
@@ -4346,7 +4474,7 @@ UsesReleasePackage()
 	#	$? = 0 : true
 	#	$? = 1 : false
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nostr" || return
 
 	case $1 in
 		possible)
@@ -4476,14 +4604,14 @@ IsSiteUp()
 	#	$? = 0 : true
 	#	$? = 1 : false
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nourl" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nourl" || return
 
 	local -i n
 	local a
 
 	a=$(/usr/bin/cut -d'/' -f3 <<< "$1" | /usr/bin/cut -d':' -f1)
 
-	ConfirmVarIsDefined a "${a:-}" "$e_nourl" || return
+	ConfirmIsVarDefined a "${a:-}" "$e_nourl" || return
 
 	for (( n = 0; n < 20; n++ )); do
 		/bin/ping -c 1 -w 1 "$a" && return 0
@@ -4576,7 +4704,7 @@ IsInterfaceUp()
 	# Outputs: (local)
 	#	$? = true if $1 is up, false if not.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nostr" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nostr" || return
 
 	[[ -n $(/bin/ip a | /bin/sed -rn '/: '"$1"':.*state UP/{N;N;s/.*inet (\S*).*/\1/p}') ]]		# https://unix.stackexchange.com/a/121525
 
@@ -4628,10 +4756,29 @@ IsVarDefined()
 
 	} &> /dev/null
 
+IsNtVarDefined()
+	{
+
+	! IsVarDefined ${1:-}
+
+	}
+
 IsInTerminal()
 	{
 
 	[[ -t 0 ]]
+
+	}
+
+IsPortValid()
+	{
+
+	# Inputs: (local)
+	#	$1 = port number to validate.
+
+	[[ -n ${1:-} ]] || return
+
+	IsInteger $1 && (( $1 > 0 && $1 <= 65535 ))
 
 	}
 
@@ -4665,7 +4812,7 @@ RequestLatestReleaseFilename()
 	# Outputs: (local)
 	#	stdout = filename.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nourl" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nourl" || return
 
 	local -i c
 	local a
@@ -4715,7 +4862,7 @@ RequestLatestReleaseURL()
 	# Outputs: (local)
 	#	stdout = URL.
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nourl" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nourl" || return
 
 	local -i c
 	local a
@@ -4797,7 +4944,7 @@ ExtractReleasePackage()
 	#	$qpkg_repo_path
 	#	$useropt_debug
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
 
 	local tar_opts
 	local tar_verbose
@@ -4843,7 +4990,7 @@ MakeExecReleasePackage()
 	#	$daemon_exec_pathfile
 	#	$qpkg_repo_path
 
-	ConfirmVarIsDefined 1 "${1:-}" "$e_nopfi" || return
+	ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi" || return
 
 	if [[ -s $1 ]]; then
 		DisplayRunAndLog 'copy release package' "/usr/bin/cp -f '$1' '$daemon_exec_pathfile'" log:failure-only
