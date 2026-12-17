@@ -60,8 +60,9 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 daemon_script_pathfile=$qpkg_venv_path/bin/glances
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
 venv_python_pathfile=$qpkg_venv_path/bin/python3
+export TEMP=$qpkg_temp_path
 interpreter_pathfile=/opt/bin/python3
-daemon_launch_cmd="export TEMP=$qpkg_temp_path;$daemon_exec_pathfile $daemon_script_pathfile --webserver"
+daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --webserver"
 get_ui_listening_address_cmd="echo $ui_listening_address"
 get_ui_port_cmd="echo $ui_port"
 get_ui_port_secure_cmd='echo 0'
