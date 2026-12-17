@@ -599,7 +599,7 @@ InitService()
 				# export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 
 			# Custom:
-				# export
+				export TEMP=$qpkg_temp_path
 
 		# > The location of an interpreter used to execute the application script.
 
@@ -649,7 +649,7 @@ InitService()
 				# daemon_launch_cmd=undefined
 
 			# Custom:
-				daemon_launch_cmd="export TEMP=$qpkg_temp_path;$daemon_exec_pathfile $daemon_script_pathfile --webserver"
+				daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --server --bind $ui_listening_address"
 
 		# > Command to retrieve application version.
 
