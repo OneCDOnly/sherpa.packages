@@ -1,2 +1,2 @@
-* ARMv5 & ARMv7 are incompatible with Glances v4.
+* Glances v4 is incompatible with ARMv5 & ARMv7.
 	- Glances v3 works fine.

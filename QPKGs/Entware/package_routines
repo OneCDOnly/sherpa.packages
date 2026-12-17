@@ -1,0 +1,229 @@
+######################################################################
+# List of available definitions (it's not necessary to uncomment them)
+######################################################################
+###### Command definitions #####
+#CMD_AWK="/bin/awk"
+#CMD_CAT="/bin/cat"
+#CMD_CHMOD="/bin/chmod"
+#CMD_CHOWN="/bin/chown"
+#CMD_CP="/bin/cp"
+#CMD_CUT="/bin/cut"
+#CMD_DATE="/bin/date"
+#CMD_ECHO="/bin/echo"
+#CMD_EXPR="/usr/bin/expr"
+#CMD_FIND="/usr/bin/find"
+#CMD_GETCFG="/sbin/getcfg"
+#CMD_GREP="/bin/grep"
+#CMD_GZIP="/bin/gzip"
+#CMD_HOSTNAME="/bin/hostname"
+#CMD_LN="/bin/ln"
+#CMD_LOG_TOOL="/sbin/log_tool"
+#CMD_MD5SUM="/bin/md5sum"
+#CMD_MKDIR="/bin/mkdir"
+#CMD_MV="/bin/mv"
+#CMD_RM="/bin/rm"
+#CMD_RMDIR="/bin/rmdir"
+#CMD_SED="/bin/sed"
+#CMD_SETCFG="/sbin/setcfg"
+#CMD_SLEEP="/bin/sleep"
+#CMD_SORT="/usr/bin/sort"
+#CMD_SYNC="/bin/sync"
+#CMD_TAR="/bin/tar"
+#CMD_TOUCH="/bin/touch"
+#CMD_WGET="/usr/bin/wget"
+#CMD_WLOG="/sbin/write_log"
+#CMD_XARGS="/usr/bin/xargs"
+#CMD_7Z="/usr/local/sbin/7z"
+#
+###### System definitions #####
+#SYS_EXTRACT_DIR="$(pwd)"
+#SYS_CONFIG_DIR="/etc/config"
+#SYS_INIT_DIR="/etc/init.d"
+#SYS_STARTUP_DIR="/etc/rcS.d"
+#SYS_SHUTDOWN_DIR="/etc/rcK.d"
+#SYS_RSS_IMG_DIR="/home/httpd/RSS/images"
+#SYS_QPKG_DATA_FILE_GZIP="./data.tar.gz"
+#SYS_QPKG_DATA_FILE_BZIP2="./data.tar.bz2"
+#SYS_QPKG_DATA_FILE_7ZIP="./data.tar.7z"
+#SYS_QPKG_DATA_CONFIG_FILE="./conf.tar.gz"
+#SYS_QPKG_DATA_MD5SUM_FILE="./md5sum"
+#SYS_QPKG_DATA_PACKAGES_FILE="./Packages.gz"
+#SYS_QPKG_CONFIG_FILE="$SYS_CONFIG_DIR/qpkg.conf"
+#SYS_QPKG_CONF_FIELD_QPKGFILE="QPKG_File"
+#SYS_QPKG_CONF_FIELD_NAME="Name"
+#SYS_QPKG_CONF_FIELD_VERSION="Version"
+#SYS_QPKG_CONF_FIELD_ENABLE="Enable"
+#SYS_QPKG_CONF_FIELD_DATE="Date"
+#SYS_QPKG_CONF_FIELD_SHELL="Shell"
+#SYS_QPKG_CONF_FIELD_INSTALL_PATH="Install_Path"
+#SYS_QPKG_CONF_FIELD_CONFIG_PATH="Config_Path"
+#SYS_QPKG_CONF_FIELD_WEBUI="WebUI"
+#SYS_QPKG_CONF_FIELD_WEBPORT="Web_Port"
+#SYS_QPKG_CONF_FIELD_SERVICEPORT="Service_Port"
+#SYS_QPKG_CONF_FIELD_SERVICE_PIDFILE="Pid_File"
+#SYS_QPKG_CONF_FIELD_AUTHOR="Author"
+#SYS_QPKG_CONF_FIELD_RC_NUMBER="RC_Number"
+## The following variables are assigned values at run-time.
+#SYS_HOSTNAME=$($CMD_HOSTNAME)
+## Data file name (one of SYS_QPKG_DATA_FILE_GZIP, SYS_QPKG_DATA_FILE_BZIP2,
+## or SYS_QPKG_DATA_FILE_7ZIP)
+#SYS_QPKG_DATA_FILE=
+## Base location.
+#SYS_QPKG_BASE=""
+## Base location of QPKG installed packages.
+#SYS_QPKG_INSTALL_PATH=""
+## Location of installed software.
+#SYS_QPKG_DIR=""
+## If the QPKG should be enabled or disabled after the installation/upgrade.
+#SYS_QPKG_SERVICE_ENABLED=""
+## Architecture of the device the QPKG is installed on.
+#SYS_CPU_ARCH=""
+## Name and location of system shares
+#SYS_PUBLIC_SHARE=""
+#SYS_PUBLIC_PATH=""
+#SYS_DOWNLOAD_SHARE=""
+#SYS_DOWNLOAD_PATH=""
+#SYS_MULTIMEDIA_SHARE=""
+#SYS_MULTIMEDIA_PATH=""
+#SYS_RECORDINGS_SHARE=""
+#SYS_RECORDINGS_PATH=""
+#SYS_USB_SHARE=""
+#SYS_USB_PATH=""
+#SYS_WEB_SHARE=""
+#SYS_WEB_PATH=""
+## Path to ipkg or opkg package tool if installed.
+#CMD_PKG_TOOL=
+#
+######################################################################
+# All package specific functions shall call 'err_log MSG' if an error
+# is detected that shall terminate the installation.
+######################################################################
+#
+######################################################################
+# Define any package specific operations that shall be performed when
+# the package is removed.
+######################################################################
+#PKG_PRE_REMOVE="{
+#}"
+#
+PKG_MAIN_REMOVE="{
+	/bin/rm /opt
+}"
+#
+#PKG_POST_REMOVE="{
+#}"
+#
+######################################################################
+# Define any package specific initialization that shall be performed
+# before the package is installed.
+######################################################################
+#pkg_init(){
+#}
+#
+######################################################################
+# Define any package specific requirement checks that shall be
+# performed before the package is installed.
+######################################################################
+#pkg_check_requirement(){
+#}
+#
+######################################################################
+# Define any package specific operations that shall be performed when
+# the package is installed.
+######################################################################
+#pkg_pre_install(){
+#}
+#
+pkg_install()
+	{
+
+	CURGLIB="2.27"
+
+	case "$(/bin/uname -m)" in
+		aarch64)
+			CURARCH="aarch64-k3.10"
+			CURDLOADER="ld-linux-aarch64.so.1"
+ 			;;
+		armv5tel)
+			CURARCH="armv5sf-k3.2"
+			CURDLOADER="ld-linux.so.3"
+			;;
+		armv7l)
+			CURARCH="armv7sf-k3.2"
+			CURDLOADER="ld-linux.so.3"
+			;;
+		i*86)
+			CURARCH="x86-k2.6"
+			CURDLOADER="ld-linux.so.2"
+			CURGLIB="2.23"
+			;;
+		x86_64)
+			CURARCH="x64-k3.2"
+			CURDLOADER="ld-linux-x86-64.so.2"
+			;;
+		armv5tejl)
+			err_log "Unsupported CPU architecture, quitting installation of Entware"
+			;;
+		*)
+			err_log "Unknown CPU architecture, quitting installation of Entware"
+	esac
+
+	$CMD_ECHO "Sym-link /opt ..."
+	$CMD_RM -rf /opt
+	$CMD_LN -sf ${SYS_QPKG_DIR} /opt
+	for folder in bin etc lib/opkg tmp var/lock; do
+		if [[ -d /opt/$folder ]]; then
+			$CMD_ECHO "Warning: Folder /opt/$folder exists!"
+			$CMD_ECHO "Warning: If something goes wrong please clean /opt folder and try again."
+		else
+			$CMD_MKDIR -p /opt/$folder
+		fi
+	done
+
+	ENTWARE_INSTALL="http://bin.entware.net/$CURARCH/installer"
+	$CMD_ECHO "Info: Opkg package manager deployment..."
+
+	if [[ $(/bin/uname -m) != aarch64 ]]; then					# 64kiB page size `opkg` binary is included with a64 QPKG, so don't download remote copy.
+		$CMD_WGET $ENTWARE_INSTALL/opkg -qO /opt/bin/opkg
+	fi
+
+	$CMD_CHMOD +x /opt/bin/opkg
+	$CMD_WGET $ENTWARE_INSTALL/opkg.conf -qO /opt/etc/opkg.conf
+	$CMD_WGET $ENTWARE_INSTALL/ld-$CURGLIB.so -qO /opt/lib/ld-$CURGLIB.so
+	$CMD_CHMOD +x /opt/lib/ld-$CURGLIB.so
+	$CMD_LN -s ld-$CURGLIB.so /opt/lib/$CURDLOADER
+	$CMD_WGET $ENTWARE_INSTALL/libc-$CURGLIB.so -qO /opt/lib/libc-$CURGLIB.so
+	$CMD_LN -s libc-$CURGLIB.so /opt/lib/libc.so.6
+	$CMD_WGET $ENTWARE_INSTALL/libpthread-$CURGLIB.so -qO /opt/lib/libpthread-$CURGLIB.so
+	$CMD_LN -s libpthread-$CURGLIB.so /opt/lib/libpthread.so.0
+	$CMD_WGET $ENTWARE_INSTALL/libgcc_s.so.1 -qO /opt/lib/libgcc_s.so.1
+
+	$CMD_ECHO "Info: Basic packages installation..."
+	/opt/bin/opkg update
+	/opt/bin/opkg install entware-opt
+# Fix for multiuser environment
+	$CMD_CHMOD 777 /opt/tmp
+# now try create symlinks - it is a std installation
+	$CMD_LN -sf /etc/passwd /opt/etc/passwd
+	$CMD_LN -sf /etc/group /opt/etc/group
+
+	if [[ -f /etc/shells ]]; then
+		$CMD_LN -sf /etc/shells /opt/etc/shells
+	else
+		$CMD_CP /opt/etc/shells.1 /opt/etc/shells
+	fi
+
+	if [[ -f /etc/shadow ]]; then
+		$CMD_LN -sf /etc/shadow /opt/etc/shadow
+	fi
+
+	if [[ -f /etc/gshadow ]]; then
+		$CMD_LN -sf /etc/gshadow /opt/etc/gshadow
+	fi
+
+	$CMD_LN -sf /etc/localtime /opt/etc/localtime
+
+	}
+#
+#pkg_post_install(){
+#}

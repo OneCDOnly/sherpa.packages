@@ -1,0 +1,32 @@
+server:
+    host: 0.0.0.0
+    port: 8090
+storage:
+    data_dir: ../config
+    db_name: silo.db
+plugins:
+    dir: plugins
+torrent:
+    cache_size_mb: 200
+    peers_limit: 200
+    download_rate_kb: 0
+    upload_rate_kb: 0
+logging:
+    level: info
+    file: ""
+auth:
+    owner_password: ""
+ffmpeg:
+    enabled: true
+    path: ""
+    probe_path: ""
+    cache_dir: ""
+    max_sessions: 3
+    probe_timeout_sec: 30
+    threads: 0
+    hwaccel: none
+    keep_stderr: false
+    cache_segments: 0
+    hw_device: ""
+    keep_ahead: 4
+    throttle: null

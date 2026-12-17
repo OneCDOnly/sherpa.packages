@@ -1,1 +1,7 @@
 * Launch times on a19, a31 and a41 are terrible. These NAS are too-slow to support LazyLibrarian.
+
+* i86: QTS 4.2.6. (with 32b userland and x86-64 Entware feed).
+	- failure to start: /share/MD0_DATA/.qpkg/LazyLibrarian/service-library.source: line 3109: 30756 Illegal instruction
+
+* i86: QTS 4.2.6. (with 32b userland and x86 Entware feed).
+	- can't compile 'numpy'module.

@@ -1,0 +1,3 @@
+`awk` fails on a19 when using '-F' argument: "Illegal instruction".
+`sed` fails on a19 when using '-i' argument: "Illegal instruction".
+`sleep` fails on a19 when using anything or nothing as an argument: "Illegal instruction".

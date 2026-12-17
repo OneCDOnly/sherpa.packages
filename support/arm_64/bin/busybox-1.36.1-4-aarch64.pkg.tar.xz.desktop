@@ -1,0 +1,5 @@
+[Desktop Entry]
+Icon=text-html
+Name=busybox-1.36.1-4-aarch64.pkg.tar.xz
+Type=Link
+URL[$e]=https://archlinuxarm.org/packages/aarch64/busybox

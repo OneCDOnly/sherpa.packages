@@ -3,3 +3,6 @@
 
 * No 'rustc' IPK available for ARMv5, so can't compile 'orjson' (or 'maturin') wheels.
 	- Use 'ujson' instead.
+
+* A heads-up for SABnzbd users on x86, x19, x31 & x41 NAS arches.
+	- You’ll be stuck on SABnzbd 5.1.3, as these NAS arches can’t compile the Python module wheels needed to support the new SABnzbd 5.2.0. :frowning:

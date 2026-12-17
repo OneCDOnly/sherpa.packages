@@ -1,1 +1,1 @@
-* requires `ffmpeg` and `ffprobe` from Entware
+* Requires `ffmpeg` and `ffprobe` from Entware

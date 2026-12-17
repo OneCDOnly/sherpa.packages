@@ -110,8 +110,8 @@ InitService()
 		# check_network_before_start=true									# Custom
 		# > If 'true', at-least one network interface must be operational before starting application daemon.
 
-		# compare_release_filename=false									# Default
-		compare_release_filename=true										# Custom
+		# compare_asset_filename=false									# Default
+		compare_asset_filename=true										# Custom
 		# > If 'true', release package filename is used instead of last modified date to determine if new release is available. Need this for *arr packages, as they don't expose the "last modified" datetime of remote package files.
 
 		# daemon_pidfile_is_managed_by_app=false							# Default

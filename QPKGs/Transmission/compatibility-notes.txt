@@ -1,0 +1,1 @@
+* standalone `jq` 1.8.2 binary doesn't run on a31.

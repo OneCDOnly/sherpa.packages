@@ -1,0 +1,3 @@
+* i86: service script is generating busybox syntax errors for readlink.
+
+* unable to start daemon: no port specified.

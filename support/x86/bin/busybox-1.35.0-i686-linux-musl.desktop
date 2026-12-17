@@ -1,0 +1,5 @@
+[Desktop Entry]
+Icon=text-html
+Name=busybox-1.35.0-i686-linux-musl
+Type=Link
+URL[$e]=https://busybox.net/downloads/binaries/1.35.0-i686-linux-musl/busybox

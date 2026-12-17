@@ -1,0 +1,5 @@
+* won't run on a31 with QTS 4.3.6:
+	[/share/CACHEDEV1_DATA/.qpkg/Transmission/config] # /share/CACHEDEV1_DATA/.qpkg/Transmission/bin/jq
+	Fatal glibc error: cannot get entropy for arc4random
+	Aborted
+	- seems it's been fixed: https://github.com/jqlang/jq/issues/3584 so let's try the next release on a31.

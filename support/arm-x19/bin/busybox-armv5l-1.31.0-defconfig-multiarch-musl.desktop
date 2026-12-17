@@ -1,0 +1,5 @@
+[Desktop Entry]
+Icon=text-html
+Name=busybox-armv5l-1.31.0-defconfig-multiarch-musl
+Type=Link
+URL[$e]=https://busybox.net/downloads/binaries/1.31.0-defconfig-multiarch-musl/busybox-armv5l

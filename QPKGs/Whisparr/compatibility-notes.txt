@@ -1,1 +1,7 @@
 * See 'compatibility-notes.txt' for Sonarr QPKG.
+
+* Whisparr v2.3.0-release.455 has error on a64 QTS 5.2.11.3652
+	- command: '/share/CACHEDEV1_DATA/.qpkg/Whisparr/repo-cache/Whisparr/Whisparr --nobrowser --data=/share/CACHEDEV1_DATA/.qpkg/Whisparr/config'
+Failed to load /share/CACHEDEV1_DATA/.qpkg/Whisparr/repo-cache/Whisparr/libhostpolicy.so, error: /lib/libstdc++.so.6: version `GLIBCXX_3.4.22' not found (required by /share/CACHEDEV1_DATA/.qpkg/Whisparr/repo-cache/Whisparr/libhostpolicy.so)
+An error occurred while loading required library libhostpolicy.so from [/share/CACHEDEV1_DATA/.qpkg/Whisparr/repo-cache/Whisparr/]
+	- works fine on QTS 6.1.0
