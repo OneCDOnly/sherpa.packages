@@ -36,16 +36,18 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=TrguiNG
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
 resolve_source_url=true
-source_url_arch=web
+source_repo_domain=github.com
+source_repo_owner=openscopeproject
+source_repo_project_name=TrguiNG
+source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
 start_retries=3
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_repo_path=$r_qpkg_path/repo-cache
 qpkg_temp_path=$r_qpkg_path/tmp
-export HOME=$qpkg_config_path
-source_asset_url_match=-${source_url_arch}-
-source_asset_url=https://api.github.com/repos/openscopeproject/TrguiNG/releases/latest;}
+source_asset_filename_match=web-;}
 StatusQpkgCustom(){ if IsNtError&&IsQpkgEnabled;then printf active
 exit 0;fi;printf inactive
 exit 1;}
@@ -61,5 +63,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

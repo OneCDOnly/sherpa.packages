@@ -36,12 +36,18 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=FileBrowser
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ resolve_source_url=true
 run_daemon_in_screen_session=true
+check_port_name=UI
+source_repo_domain=github.com
+source_repo_owner=filebrowser
+source_repo_project_name=filebrowser
+source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
 source_url_arch=amd64
 ui_listening_address=0.0.0.0
 ui_port=8641
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_repo_path=$r_qpkg_path/repo-cache
 qpkg_temp_path=$r_qpkg_path/tmp
@@ -50,9 +56,7 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/filebrowser.db
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
-source_asset_url_match=linux-${source_url_arch}-filebrowser.tar.gz
-source_asset_url=https://api.github.com/repos/filebrowser/filebrowser/releases/latest
+source_asset_filename_match=linux-${source_url_arch}-filebrowser.tar.gz
 daemon_launch_cmd="$daemon_exec_pathfile --database $qpkg_config_pathfile --address $ui_listening_address --port $ui_port --root /"
 get_ui_listening_address_cmd="echo $ui_listening_address"
 get_ui_port_cmd="echo $ui_port"
@@ -64,5 +68,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

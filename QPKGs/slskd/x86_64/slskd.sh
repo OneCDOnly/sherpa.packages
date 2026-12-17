@@ -36,12 +36,17 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=slskd
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
 check_network_before_start=true
 generate_new_username_and_password=true
 resolve_source_url=true
 run_daemon_in_screen_session=true
+check_port_name=UI
+source_repo_domain=github.com
+source_repo_owner=slskd
+source_repo_project_name=slskd
+source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
 source_url_arch=x64
 start_retries=3
 qpkg_bin_path=$r_qpkg_path/bin
@@ -53,21 +58,19 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/config.yml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 export TMPDIR=$qpkg_temp_path
-source_asset_url_match=-linux-${source_url_arch}.zip
-source_asset_url='https://api.github.com/repos/slskd/slskd/releases/latest'
+source_asset_filename_match=linux-${source_url_arch}.zip
 daemon_launch_cmd="$daemon_exec_pathfile --no-version-check --no-color --config=$qpkg_config_pathfile"
-get_ui_listening_address_cmd='$qpkg_bin_path/yq ".web.ip_address" $qpkg_config_pathfile'
-get_ui_port_cmd='$qpkg_bin_path/yq ".web.port" $qpkg_config_pathfile'
-get_ui_port_secure_cmd='$qpkg_bin_path/yq ".web.https.port" $qpkg_config_pathfile'
-get_ui_port_secure_enabled_test_cmd='[[ $($qpkg_bin_path/yq ".web.https.disabled" $qpkg_config_pathfile) = false ]]';}
+get_ui_listening_address_cmd='$r_yq_cmd ".web.ip_address" $qpkg_config_pathfile'
+get_ui_port_cmd='$r_yq_cmd ".web.port" $qpkg_config_pathfile'
+get_ui_port_secure_cmd='$r_yq_cmd ".web.https.port" $qpkg_config_pathfile'
+get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".web.https.disabled" $qpkg_config_pathfile) = false ]]';}
 GenerateUserPassCustom(){ [[ -e $qpkg_config_pathfile ]]||return
-[[ -x $qpkg_bin_path/yq ]]||return
+[[ -x $r_yq_cmd ]]||return
 [[ -x /usr/bin/openssl ]]||return
-$qpkg_bin_path/yq -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"
-$qpkg_bin_path/yq -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile";}
+$r_yq_cmd -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"
+$r_yq_cmd -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile";}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")

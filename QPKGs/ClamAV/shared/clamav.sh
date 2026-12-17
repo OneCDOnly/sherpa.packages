@@ -36,9 +36,9 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=ClamAV
-readonly r_service_script_version=261122
-InitService(){ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
-export HOME=$qpkg_config_path
+readonly r_service_script_version=261217
+InitService(){ qpkg_bin_path=$r_qpkg_path/bin
+daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 readonly r_target_service_pathfile=/etc/init.d/antivirus.sh
 readonly r_backup_service_pathfile=$r_target_service_pathfile.bak;}
 StartQpkgCustom(){ IsError&&return
@@ -67,5 +67,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

@@ -36,16 +36,19 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=NZBHydra2
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ allow_access_to_sys_packages=true
 can_restart_to_update=true
 daemon_pidfile_is_managed_by_app=true
 resolve_source_url=true
 silence_pypi_errors=true
 nice_daemon_to=15
+source_repo_domain=github.com
+source_repo_owner=theotherp
+source_repo_project_name=nzbhydra2
+source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "rc" -e "dev" -e "-beta" -e "-alpha"|$r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
 source_url_arch=amd64
-start_retries=3
-watch_port_check_seconds=360
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_pip_path=$r_qpkg_path/pip-cache
 qpkg_repo_path=$r_qpkg_path/repo-cache
@@ -59,20 +62,19 @@ qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/nzbhydra.yml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
-export HOME=$qpkg_config_path
+export NZBHYDRA_TEMP_FOLDER=$qpkg_temp_path
 interpreter_pathfile=/opt/bin/python3
-source_asset_url_match=-${source_url_arch}-linux.zip
-source_asset_url=https://api.github.com/repos/theotherp/nzbhydra2/releases/latest
-daemon_launch_cmd="export NZBHYDRA_TEMP_FOLDER=$qpkg_temp_path;$daemon_exec_pathfile $daemon_script_pathfile --nobrowser --daemon --datafolder $qpkg_config_path --pidfile $daemon_pid_pathfile"
-get_ui_listening_address_cmd="GetKeyFromYAML main_host $qpkg_config_pathfile"
-get_ui_port_cmd="GetKeyFromYAML main:port $qpkg_config_pathfile"
-get_ui_port_secure_cmd="GetKeyFromYAML main:port $qpkg_config_pathfile"
-get_ui_port_secure_enabled_test_cmd='[[ $(GetKeyFromYAML main:ssl '$qpkg_config_pathfile') = true ]]';}
+source_asset_filename_match=${source_url_arch}-linux.zip
+daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --nobrowser --daemon --datafolder $qpkg_config_path --pidfile $daemon_pid_pathfile"
+get_ui_listening_address_cmd='$r_yq_cmd ".main.host" $qpkg_config_pathfile'
+get_ui_port_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
+get_ui_port_secure_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
+get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".main.ssl" $qpkg_config_pathfile) = true ]]';}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

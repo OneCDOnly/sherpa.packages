@@ -36,14 +36,15 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Readarr
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
 check_network_before_start=true
-compare_release_filename=true
+compare_asset_filename=true
 run_daemon_in_screen_session=true
 source_url_arch=arm64
 start_retries=3
 ui_listening_address=0.0.0.0
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_repo_path=$r_qpkg_path/repo-cache
 qpkg_temp_path=$r_qpkg_path/tmp
@@ -52,10 +53,9 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/config.xml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 export TMPDIR=$qpkg_temp_path
-source_asset_url_match=.linux-core-${source_url_arch}.tar.gz
+source_asset_filename_match=.0.4.18.2805.linux-core-${source_url_arch}.tar.gz
 source_asset_url='https://readarr.servarr.com/v1/update/develop/updatefile?os=linux&runtime=netcore&arch='$source_url_arch
 daemon_launch_cmd="$daemon_exec_pathfile --nobrowser --data=$qpkg_config_path"
 get_ui_listening_address_cmd="echo $ui_listening_address"

@@ -36,16 +36,17 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=qBittorrent
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ daemon_pidfile_is_managed_by_app=true
+check_port_name=UI
 ui_listening_address=0.0.0.0
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 daemon_exec_pathfile=/opt/bin/qbittorrent-nox
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/qBittorrent/config/qBittorrent.conf
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
 orig_daemon_service_script=/opt/etc/init.d/S89qbittorrent
 daemon_launch_cmd="$daemon_exec_pathfile --profile=$r_qpkg_path/config --daemon"
 get_ui_listening_address_cmd="echo $ui_listening_address"
@@ -58,5 +59,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

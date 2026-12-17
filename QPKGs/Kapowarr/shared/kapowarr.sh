@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Kapowarr
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ allow_access_to_sys_packages=true
 can_restart_to_update=true
 daemon_pidfile_is_managed_by_app=true
@@ -44,11 +44,16 @@ install_pip_deps=true
 recheck_daemon_pid_after_kill=true
 run_daemon_in_screen_session=true
 silence_pypi_errors=true
-source_git_branch=main
-source_git_branch_depth=shallow
+check_port_name=UI
+source_repo_branch=main
+source_repo_branch_depth=shallow
+source_repo_domain=github.com
+source_repo_owner=Casvt
+source_repo_project_name=Kapowarr
 start_retries=3
 ui_listening_address=0.0.0.0
 ui_port=5656
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_pip_path=$r_qpkg_path/pip-cache
 qpkg_repo_path=$r_qpkg_path/repo-cache
@@ -63,9 +68,7 @@ qpkg_config_pathfile=$qpkg_config_path/config.ini
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
 venv_python_pathfile=$qpkg_venv_path/bin/python3
-export HOME=$qpkg_config_path
 interpreter_pathfile=/opt/bin/python3
-source_git_url=https://github.com/Casvt/Kapowarr.git
 daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile -d $(/usr/bin/dirname "$qpkg_config_pathfile")"
 get_ui_listening_address_cmd="/sbin/getcfg misc host -d $ui_listening_address -f $qpkg_config_pathfile"
 get_ui_port_cmd="/sbin/getcfg General http_port -d $ui_port -f $qpkg_config_pathfile"
@@ -77,5 +80,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

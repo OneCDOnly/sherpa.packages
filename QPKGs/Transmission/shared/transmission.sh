@@ -36,19 +36,20 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Transmission
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ daemon_pidfile_is_managed_by_app=true
+check_port_name=UI
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 daemon_exec_pathfile=/opt/bin/transmission-daemon
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/settings.json
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
 orig_daemon_service_script=/opt/etc/init.d/S88transmission
 daemon_launch_cmd="$daemon_exec_pathfile --config-dir $(/usr/bin/dirname "$qpkg_config_pathfile") --pid-file $daemon_pid_pathfile"
-get_ui_listening_address_cmd="/opt/bin/jq -r '.\"rpc-bind-address\"'<$qpkg_config_pathfile"
-get_ui_port_cmd="/opt/bin/jq -r '.\"rpc-port\"'<"$qpkg_config_pathfile""
+get_ui_listening_address_cmd='$r_jq_cmd -r ".\"rpc-bind-address\""<"$qpkg_config_pathfile"'
+get_ui_port_cmd='$r_jq_cmd -r ".\"rpc-port\""<"$qpkg_config_pathfile"'
 get_ui_port_secure_cmd='echo 0'
 get_ui_port_secure_enabled_test_cmd=false;}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
@@ -57,6 +58,6 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 [[ $(/sbin/getcfg TrguiNG Use -d FALSE -u -f /etc/config/qpkg.conf) = TRUE ]]&&export TRANSMISSION_WEB_HOME=$(/sbin/getcfg TrguiNG Install_Path -f /etc/config/qpkg.conf)/repo-cache
 ProcessArgs

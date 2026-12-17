@@ -36,11 +36,15 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=nzbToMedia
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
 silence_pypi_errors=true
-source_git_branch=master
-source_git_branch_depth=shallow
+source_repo_branch=master
+source_repo_branch_depth=shallow
+source_repo_domain=github.com
+source_repo_owner=clinton-hall
+source_repo_project_name=nzbToMedia
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_pip_path=$r_qpkg_path/pip-cache
 qpkg_repo_path=$r_qpkg_path/repo-cache
@@ -52,8 +56,7 @@ qpkg_config_default_pathfile=$qpkg_repo_path/autoProcessMedia.cfg.spec
 qpkg_config_virtual_pathfile=$qpkg_repo_path/autoProcessMedia.cfg
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
 venv_python_pathfile=$qpkg_venv_path/bin/python3
-interpreter_pathfile=/opt/bin/python3
-source_git_url=https://github.com/clinton-hall/nzbToMedia.git;}
+interpreter_pathfile=/opt/bin/python3;}
 StatusQpkgCustom(){ IsQpkgEnabled
 exit;}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
@@ -62,5 +65,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

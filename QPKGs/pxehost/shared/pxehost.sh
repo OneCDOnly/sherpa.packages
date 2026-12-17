@@ -36,18 +36,20 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=pxehost
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ check_network_before_start=true
 run_daemon_in_screen_session=true
+check_port_name=daemon
 daemon_port=67
-daemon_exec_pathfile=$r_qpkg_path/pxehost
+qpkg_bin_path=$r_qpkg_path/bin
+daemon_exec_pathfile=$qpkg_bin_path/$r_qpkg_name
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
-daemon_launch_cmd=$r_qpkg_path/pxehost;}
+daemon_launch_cmd=$daemon_exec_pathfile;}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

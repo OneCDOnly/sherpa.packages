@@ -36,15 +36,22 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Bazarr
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ allow_access_to_sys_packages=true
 can_restart_to_update=true
 recheck_daemon_pid_after_kill=true
 resolve_source_url=true
 run_daemon_in_screen_session=true
-nice_daemon_to=15
+check_port_name=UI
+source_repo_branch=master
+source_repo_branch_depth=shallow
+source_repo_domain=github.com
+source_repo_owner=morpheus65535
+source_repo_project_name=bazarr
+source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-beta"'
 start_retries=3
 watch_port_check_seconds=360
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_pip_path=$r_qpkg_path/pip-cache
 qpkg_repo_path=$r_qpkg_path/repo-cache
@@ -58,13 +65,11 @@ qpkg_config_pathfile=$qpkg_config_path/config.yaml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
 venv_python_pathfile=$qpkg_venv_path/bin/python3
-export HOME=$qpkg_config_path
 interpreter_pathfile=/opt/bin/python3
-source_asset_url=https://api.github.com/repos/morpheus65535/bazarr/releases/latest
 daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --config $qpkg_config_path --debug true"
-get_ui_listening_address_cmd='GetKeyFromYAML general:ip '$qpkg_config_pathfile
-get_ui_port_cmd='GetKeyFromYAML general:port '$qpkg_config_pathfile
-get_ui_port_secure_cmd='GetKeyFromYAML general:port '$qpkg_config_pathfile
+get_ui_listening_address_cmd='$r_yq_cmd ".general.ip" $qpkg_config_pathfile'
+get_ui_port_cmd='$r_yq_cmd ".general.port" $qpkg_config_pathfile'
+get_ui_port_secure_cmd='$r_yq_cmd ".general.port" $qpkg_config_pathfile'
 get_ui_port_secure_enabled_test_cmd=false;}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
@@ -72,5 +77,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

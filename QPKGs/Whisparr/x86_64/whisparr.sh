@@ -36,13 +36,19 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Whisparr
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
-compare_release_filename=true
+resolve_source_url=true
 run_daemon_in_screen_session=true
-source_url_arch=x64
+check_port_name=UI
+source_repo_domain=github.com
+source_repo_owner=Whisparr
+source_repo_project_name=Whisparr
+if(( 10#$r_nas_firmware_ver<10#$(ConvertFirmwareVersionStringToNumber 6.0.0) ));then source_repo_tag=v2.2.0-release.231;fi;source_repo_tag_scraper_rules='$r_grep_cmd -v develop|$r_grep_cmd release|$r_sort_cmd -t"." -k1,1 -k2,2n'
+if(( 10#$r_nas_firmware_ver<10#$(ConvertFirmwareVersionStringToNumber 6.0.0) ));then source_repo_tag_scraper_rules=undefined;fi;source_url_arch=x64
 start_retries=3
 ui_listening_address=0.0.0.0
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_repo_path=$r_qpkg_path/repo-cache
 qpkg_temp_path=$r_qpkg_path/tmp
@@ -51,10 +57,9 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/config.xml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 export TMPDIR=$qpkg_temp_path
-source_asset_url_match=.linux-${source_url_arch}.tar.gz
+source_asset_filename_match=.linux-${source_url_arch}.tar.gz
 source_asset_url='https://whisparr.servarr.com/v1/update/nightly/updatefile?os=linux&runtime=netcore&arch='$source_url_arch
 daemon_launch_cmd="$daemon_exec_pathfile --nobrowser --data=$qpkg_config_path"
 get_ui_listening_address_cmd="echo $ui_listening_address"

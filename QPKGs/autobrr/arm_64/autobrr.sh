@@ -36,26 +36,30 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=autobrr
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ can_restart_to_update=true
 resolve_source_url=true
 run_daemon_in_screen_session=true
+check_port_name=UI
+source_repo_domain=github.com
+source_repo_owner=autobrr
+source_repo_project_name=autobrr
+source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta"|$r_sort_cmd -t"." -k1,1 -k2,2n'
 source_url_arch=arm64
 watch_port_check_seconds=360
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_repo_path=$r_qpkg_path/repo-cache
 qpkg_temp_path=$r_qpkg_path/tmp
-daemon_exec_pathfile=$qpkg_repo_path/autobrr
+daemon_exec_pathfile=$qpkg_repo_path/$r_qpkg_name
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/config.toml
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
-source_asset_url_match=_linux_${source_url_arch}.tar.gz
-source_asset_url=https://api.github.com/repos/autobrr/autobrr/releases/latest
+source_asset_filename_match=_linux_${source_url_arch}.tar.gz
 daemon_launch_cmd="$daemon_exec_pathfile --config=$qpkg_config_path"
-get_ui_listening_address_cmd="GetKeyFromTOML host $qpkg_config_pathfile"
-get_ui_port_cmd="GetKeyFromTOML port $qpkg_config_pathfile"
+get_ui_listening_address_cmd='$r_tmq_cmd $qpkg_config_pathfile ".host"'
+get_ui_port_cmd='$r_tmq_cmd $qpkg_config_pathfile ".port"'
 get_ui_port_secure_cmd=false
 get_ui_port_secure_enabled_test_cmd=false;}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
@@ -64,5 +68,5 @@ library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs

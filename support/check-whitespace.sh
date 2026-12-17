@@ -8,7 +8,7 @@ declare -i i=0
 
 b=''
 
-a_a+=("$service_library_source_file")
+a_a+=("$service_library_source_file" service-script-template.source)
 
 for i in "${!a_a[@]}"; do
 	echo -n "check: unwanted whitespace '${a_a[i]}' ... "

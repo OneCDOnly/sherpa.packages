@@ -36,11 +36,13 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=pyLoad
-readonly r_service_script_version=261122
+readonly r_service_script_version=261217
 InitService(){ allow_access_to_sys_packages=true
 can_restart_to_update=true
 run_daemon_in_screen_session=true
+check_port_name=UI
 start_retries=3
+qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
 qpkg_pip_path=$r_qpkg_path/pip-cache
 qpkg_temp_path=$r_qpkg_path/tmp
@@ -54,18 +56,18 @@ qpkg_config_pathfile=$qpkg_config_path/settings/pyload.cfg
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
 venv_pip_pathfile=$qpkg_venv_path/bin/pip
 venv_python_pathfile=$qpkg_venv_path/bin/python3
-export HOME=$qpkg_config_path
+export TEMP=$qpkg_temp_path
 interpreter_pathfile=/opt/bin/python3
-daemon_launch_cmd="export TEMP=$qpkg_temp_path;$daemon_exec_pathfile $daemon_script_pathfile --userdir $r_qpkg_path/config"
-get_ui_listening_address_cmd="GetKeyFromPyload webui host $qpkg_config_pathfile"
-get_ui_port_cmd="GetKeyFromPyload webui port $qpkg_config_pathfile"
-get_ui_port_secure_cmd="GetKeyFromPyload webui port $qpkg_config_pathfile"
-get_ui_port_secure_enabled_test_cmd="[[ $(GetKeyFromPyload webui use_ssl "$qpkg_config_pathfile") = True ]]";}
+daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --userdir $r_qpkg_path/config"
+get_ui_listening_address_cmd='GetKeyFromPyload webui host "$qpkg_config_pathfile"'
+get_ui_port_cmd='GetKeyFromPyload webui port "$qpkg_config_pathfile"'
+get_ui_port_secure_cmd='GetKeyFromPyload webui port "$qpkg_config_pathfile"'
+get_ui_port_secure_enabled_test_cmd='[[ $(GetKeyFromPyload webui use_ssl "$qpkg_config_pathfile") = True ]]';}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")
 service_library_pathfile=$library_path/service-library.source
 [[ ! -e $service_library_pathfile ]]&&service_library_pathfile=$library_path/service.lib
 if [[ ! -e $service_library_pathfile ]];then printf '\033[1;31m%s\033[0m: %s\n' derp "QPKG service function library not found, can't continue."
-exit 1;fi;. $service_library_pathfile
+exit 1;fi;source $service_library_pathfile
 ProcessArgs
