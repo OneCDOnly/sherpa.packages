@@ -106,12 +106,12 @@
 pkg_post_install()
 	{
 
-	# Add 'Dependency' key to /etc/config/qpkg.conf for startup compatibility with QTS 5.2.0-and-later
+	# Add 'Dependency' key to /etc/config/qpkg.conf for startup compatibility with QTS 5.2.0-and-later.
 
-	# All arches										Entware
-	# If NAS arch is armv7 (x41), arm64, x86-64 		Unrar
-	# If NAS arch is armv5, x86_ce53xx, x86				Par2
-	# If NAS arch is armv7 (x31 & x41), arm64, x86-64 	Par2turbo
+	# Entware		all
+	# Par2			a19
+	# Par2turbo 	a31, a41
+	# Unrar 		a41, a64, i64
 
 	local -a a=(Entware)
 	local b=$(QpkgGetArch)
@@ -122,12 +122,14 @@ pkg_post_install()
 	esac
 
 	case $b in
-		a19|i53|i86)
+# 		a19|i53|i86)
+		a19)
 			a+=(Par2)
 	esac
 
 	case $b in
-		a31|a41|a64|i64)
+# 		a31|a41|a64|i64)
+		a31|a41)
 			a+=(Par2turbo)
 	esac
 
