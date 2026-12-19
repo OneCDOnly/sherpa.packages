@@ -5,7 +5,7 @@
 #	$2 (optional) = 'nocheck' : skip code syntax check. Default is to perform syntax check before committing.
 
 this_path=$PWD
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 cd "$qpkgs_support_path" || exit
 ./clean-source.sh

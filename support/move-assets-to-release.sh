@@ -2,7 +2,7 @@
 
 set -o nounset
 
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 release_tag=${1:?no release tag provided}
 

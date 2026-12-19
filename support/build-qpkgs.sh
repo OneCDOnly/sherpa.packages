@@ -6,7 +6,7 @@
 
 # Specify $1 as 'dry' to perform a dry-run only (no package building).
 
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 declare rebuild_functions=false
 declare rebuilt_functions=false
@@ -134,9 +134,9 @@ for d in "$qpkgs_path"/*; do
 	(cd "$d" || exit; qbuild --exclude '*.source' &>/dev/null)
 	echo "QPKG arches: $(TextBrightGreen rebuilt)"
 
-	if [[ $(basename "$d") = sherpa ]]; then
-		cp -f "$qpkgs_path/sherpa/build/sherpa_${build_date}.qpkg" "$qpkgs_path/sherpa/build/sherpa.qpkg"
-	fi
+# 	if [[ $(basename "$d") = sherpa ]]; then
+# 		cp -f "$qpkgs_path/sherpa/build/sherpa_${build_date}.qpkg" "$qpkgs_path/sherpa/build/sherpa.qpkg"
+# 	fi
 done
 
 exit 0

@@ -2,7 +2,7 @@
 
 set -o nounset -o pipefail
 
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 arch=''
 checksum_filename=''

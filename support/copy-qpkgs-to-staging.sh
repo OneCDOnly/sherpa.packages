@@ -2,7 +2,7 @@
 
 # Copy QPKG builds with the highest version numbers to the staging path.
 
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 arch=''
 debug=false
