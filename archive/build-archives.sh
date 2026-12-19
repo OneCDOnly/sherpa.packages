@@ -2,7 +2,7 @@
 
 # compiler for sherpa QPKG archives.
 
-. $HOME/scripts/nas/sherpa/support/environment.sourced || exit
+source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 declare -a a
 declare -a b
