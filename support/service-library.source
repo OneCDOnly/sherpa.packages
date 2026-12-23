@@ -958,7 +958,7 @@ SetCMDs()
 	a=()
 	b=()
 
-# 	a=(cat chmod date df grep ln ls md5sum mkdir mknod mktemp mv pidof ping ps rm rmdir sh tar touch tr uname uniq)
+#	a=(cat chmod date df grep ln ls md5sum mkdir mknod mktemp mv pidof ping ps rm rmdir sh tar touch tr uname uniq)
 	a=(cat chmod date df ln ls md5sum mkdir mknod mktemp mv pidof ping ps rm rmdir sh tar touch tr uname uniq)
 	b+=("${a[@]/#//bin/}")
 
@@ -978,7 +978,7 @@ SetCMDs()
 	b+=("${a[@]/#//usr/sbin/}")
 
 	for c in "${b[@]}"; do
-# 		IsCriticalFile "$c" || return
+#		IsCriticalFile "$c" || return
 
 		if ! [[ -x $c ]]; then
 			echo 'QPKG file missing!'
@@ -1011,12 +1011,12 @@ SetCMDs()
 				a19)
 					a=()
 					;;
-# 				a31|a41)
-# 					a=(awk grep sleep sort)
-# 					;;
-# 				i64|i86)
-# 					a=(awk grep sleep sort)
-# 					;;
+#				a31|a41)
+#					a=(awk grep sleep sort)
+#					;;
+#				i64|i86)
+#					a=(awk grep sleep sort)
+#					;;
 				*)
 					a=(awk grep sleep sort)
 			esac
@@ -1042,15 +1042,15 @@ SetCMDs()
 				a19)
 					a=(awk grep sleep sort)
 					b+=("${a[@]/#//opt/bin/}")
-# 					;;
-# 				a31|a41)
-# 					:
-# 					a=(sed)
-# 					b+=("${a[@]/#//opt/bin/}")
-# 					;;
-# 				i64|i86)
-# 					a=(awk grep sleep sort)
-# 					b+=("${a[@]/#//opt/bin/}")
+#					;;
+#				a31|a41)
+#					:
+#					a=(sed)
+#					b+=("${a[@]/#//opt/bin/}")
+#					;;
+#				i64|i86)
+#					a=(awk grep sleep sort)
+#					b+=("${a[@]/#//opt/bin/}")
 			esac
 		fi
 
@@ -1856,7 +1856,7 @@ InstallVirtualPythonPackages()
 			for a in $essential_modules_pathfile $required_modules_pathfile $recommended_modules_pathfile; do
 				if [[ -n $a && -s $a && -x $r_sed_cmd ]]; then
 					cmd="$r_sed_cmd -i -E '/^(${re})([^[:alnum:]-].*$|$)/Id' '$a'"	# Perform extended and case-insensitive matching. Match = first word (or hyphenated-words) on each line. Delete line if matched.
-# 					cmd="$r_sed_cmd -i -E '/^(${re})([^[:alnum:]-].*$|$)/d' '$a'"	# Perform extended matching. Match = first word (or hyphenated-words) on each line. Delete line if matched.
+#					cmd="$r_sed_cmd -i -E '/^(${re})([^[:alnum:]-].*$|$)/d' '$a'"	# Perform extended matching. Match = first word (or hyphenated-words) on each line. Delete line if matched.
 
 					DisplayRunAndLog "exclude problematic PyPI modules from '$a'" "$cmd" log:failure-only
 				fi
@@ -2224,18 +2224,18 @@ CloneGitRepo()
 
 	WatchForGit || return
 
-# 	if [[ -d $qpkg_repo_path/.git ]]; then
-# 		if [[ $source_repo_branch != "$active_tag" ]]; then
-# 			DisplayAndCommitInfoToServiceLog "new git tag specified: $source_repo_branch"
-# 			branch_switch=true
+#	if [[ -d $qpkg_repo_path/.git ]]; then
+#		if [[ $source_repo_branch != "$active_tag" ]]; then
+#			DisplayAndCommitInfoToServiceLog "new git tag specified: $source_repo_branch"
+#			branch_switch=true
 #
-# 			if [[ $source_repo_branch != "$active_branch" ]]; then
-# 				DisplayAndCommitInfoToServiceLog "new git branch specified: $source_repo_branch"
-# 			fi
-# 		fi
-# 	fi
+#			if [[ $source_repo_branch != "$active_branch" ]]; then
+#				DisplayAndCommitInfoToServiceLog "new git branch specified: $source_repo_branch"
+#			fi
+#		fi
+#	fi
 
-# 	[[ $branch_switch = true ]] && CleanLocalRepo
+#	[[ $branch_switch = true ]] && CleanLocalRepo
 
 	branch_opt="--branch $source_repo_branchtag $branch_depth"
 
@@ -3719,9 +3719,9 @@ RequestLatestRemoteTag()
 	ConfirmIsVarDefined source_repo_domain "${source_repo_domain:-}" "$e_nourl" || return
 	ConfirmIsVarDefined source_repo_owner "${source_repo_owner:-}" "$e_nostr" || return
 	ConfirmIsVarDefined source_repo_project_name "${source_repo_project_name:-}" "$e_nostr" || return
- 	ConfirmIsVarDefined source_repo_tag_scraper_rules "${source_repo_tag_scraper_rules:-}" "$e_nostr" || return
+	ConfirmIsVarDefined source_repo_tag_scraper_rules "${source_repo_tag_scraper_rules:-}" "$e_nostr" || return
 
- 	local a
+	local a
 	local b
 	local c
 	local d
@@ -5195,7 +5195,7 @@ RequestTagReleasePackageURL()
 	esac
 
 	if IsVarDefined source_asset_filename_match; then
- 		e=$($r_grep_cmd "$source_asset_filename_match" <<< "$b")
+		e=$($r_grep_cmd "$source_asset_filename_match" <<< "$b")
 		[[ $e =~ $regex ]] && e=https://${source_repo_domain}${BASH_REMATCH[1]}
 	else
 		e=$b
@@ -6766,15 +6766,15 @@ ProcessArgs()						# unused-ignore.
 
 	# Disable retrieval of stored Git_Branch setting for-now.
 
-# 	if IsSourceGit; then
-# 		test_branch=$(/sbin/getcfg $r_qpkg_name Git_Branch -d unknown -f /etc/config/qpkg.conf)
+#	if IsSourceGit; then
+#		test_branch=$(/sbin/getcfg $r_qpkg_name Git_Branch -d unknown -f /etc/config/qpkg.conf)
 #
-# 		if [[ $test_branch = unknown ]]; then
-# 			/sbin/setcfg $r_qpkg_name Git_Branch $source_repo_branch -f /etc/config/qpkg.conf
-# 		else
-# 			source_repo_branch=$test_branch
-# 		fi
-# 	fi
+#		if [[ $test_branch = unknown ]]; then
+#			/sbin/setcfg $r_qpkg_name Git_Branch $source_repo_branch -f /etc/config/qpkg.conf
+#		else
+#			source_repo_branch=$test_branch
+#		fi
+#	fi
 
 	if IsNtError; then
 		user_arg=${r_user_args_raw%% *}		# Only process first argument.
