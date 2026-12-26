@@ -1,0 +1,2 @@
+- The daemon process often fails to terminate cleanly during a `stop`.
+	- possible fix here: https://github.com/Unmanic/unmanic/pull/657
