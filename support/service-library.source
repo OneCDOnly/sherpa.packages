@@ -1868,7 +1868,7 @@ InstallVirtualPythonPackages()
 
 	for a in $base_modules_pathfile $essential_modules_pathfile $required_modules_pathfile $recommended_modules_pathfile; do
 		if [[ -n $a && -s $a ]]; then
-			DisplayRunAndLog "install PyPI modules from '$a'" "export TMPDIR='$qpkg_temp_path'; $venv_pip_pathfile install $no_pip_deps --no-input --upgrade pip --requirement '$a'" log:failure-only
+			DisplayRunAndLog "install PyPI modules from '$a'" "export LDFLAGS='-Wl,-z,max-page-size=0x10000' TMPDIR='$qpkg_temp_path'; $venv_pip_pathfile install $no_pip_deps --no-input --upgrade pip --requirement '$a'" log:failure-only
 
 			if (( $? > 0 )) && [[ $silence_pypi_errors = false ]]; then
 				CommitWarnToServiceLog 'PyPI module installation failed'
