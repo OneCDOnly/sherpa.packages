@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=slskd
-readonly r_service_script_version=261217
+readonly r_service_script_version=261227
 InitService(){ can_restart_to_update=true
 check_network_before_start=true
 generate_new_username_and_password=true

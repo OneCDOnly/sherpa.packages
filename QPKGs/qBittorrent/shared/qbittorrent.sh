@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=qBittorrent
-readonly r_service_script_version=261217
+readonly r_service_script_version=261227
 InitService(){ daemon_pidfile_is_managed_by_app=true
 check_port_name=UI
 ui_listening_address=0.0.0.0

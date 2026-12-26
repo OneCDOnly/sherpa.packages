@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=ClamAV
-readonly r_service_script_version=261217
+readonly r_service_script_version=261227
 InitService(){ qpkg_bin_path=$r_qpkg_path/bin
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 readonly r_target_service_pathfile=/etc/init.d/antivirus.sh

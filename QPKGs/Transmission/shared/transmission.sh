@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=Transmission
-readonly r_service_script_version=261217
+readonly r_service_script_version=261227
 InitService(){ daemon_pidfile_is_managed_by_app=true
 check_port_name=UI
 qpkg_bin_path=$r_qpkg_path/bin

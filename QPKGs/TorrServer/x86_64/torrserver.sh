@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=TorrServer
-readonly r_service_script_version=261217
+readonly r_service_script_version=261227
 InitService(){ can_restart_to_update=true
 check_network_before_start=true
 package_is_exec=true
@@ -46,7 +46,7 @@ check_port_name=UI
 source_repo_domain=github.com
 source_repo_owner=YouROK
 source_repo_project_name=TorrServer
-source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo"|$r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
+source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo" -e ".ne"|$r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
 source_url_arch=amd64
 start_retries=3
 qpkg_bin_path=$r_qpkg_path/bin
