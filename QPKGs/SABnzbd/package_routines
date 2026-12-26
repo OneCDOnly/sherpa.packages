@@ -135,13 +135,6 @@ pkg_post_install()
 
 	[[ ${#a[@]} -gt 0 ]] && $CMD_SETCFG $QPKG_NAME Dependency "$(/bin/tr ' ' ':' <<< ${a[*]})" -f $SYS_QPKG_CONFIG_FILE
 
-	# Force 'sabctools' wheel to be built locally when pagesize != 4kiB
-	# NOTE: requires 'binutils' v2.38
-
-	if [[ $b = a41 && -e /sbin/hal_app && $(/sbin/hal_app --get_pagesize) -ne 4096 ]]; then
-		rm -f $($CMD_GETCFG $QPKG_NAME Install_Path -f $SYS_QPKG_CONFIG_FILE)/qpkg-wheels/sabctools*.whl
-	fi
-
 	# If here, assume install/reinstall/upgrade worked OK. Reset service action.
 
 	readonly r_service_action_pathfile=/var/log/$QPKG_NAME.action
@@ -169,6 +162,7 @@ QpkgGetArch()
 
 	if [[ $(get_display_name) = 'TS-269H' ]]; then
 		printf i53
+
 		return
 	fi
 
