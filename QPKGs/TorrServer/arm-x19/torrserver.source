@@ -248,7 +248,7 @@ InitService()
 				# source_repo_tag_scraper_rules='sort -t"." -k1,1 -k2,2n'
 
 			# Custom:
-				source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo" | $r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
+				source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo" -e ".ne" | $r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
 
 		# > The arch to match when looking for a downloadable package asset.
 
