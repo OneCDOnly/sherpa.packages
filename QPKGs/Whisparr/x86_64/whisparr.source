@@ -249,10 +249,10 @@ InitService()
 				# source_repo_tag_scraper_rules=undefined
 
 			# Example:
-				# source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
+				# source_repo_tag_scraper_rules='$c_sort -t"." -k1,1 -k2,2n'
 
 			# Custom:
-				source_repo_tag_scraper_rules='$r_grep_cmd -v develop | $r_grep_cmd release | $r_sort_cmd -t"." -k1,1 -k2,2n'
+				source_repo_tag_scraper_rules='$c_grep -v develop | $c_grep release | $c_sort -t"." -k1,1 -k2,2n'
 
 				if (( 10#$r_nas_firmware_ver < 10#$(ConvertFirmwareVersionStringToNumber 6.0.0) )); then
 					source_repo_tag_scraper_rules=undefined

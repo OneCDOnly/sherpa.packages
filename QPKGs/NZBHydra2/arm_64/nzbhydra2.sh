@@ -46,7 +46,7 @@ nice_daemon_to=15
 source_repo_domain=github.com
 source_repo_owner=theotherp
 source_repo_project_name=nzbhydra2
-source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "rc" -e "dev" -e "-beta" -e "-alpha"|$r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
+source_repo_tag_scraper_rules='$c_grep -Fvie "rc" -e "dev" -e "-beta" -e "-alpha"|$c_sort -t"." -k1,1 -k2,2n -k3,3n'
 source_url_arch=arm64
 qpkg_bin_path=$r_qpkg_path/bin
 qpkg_config_path=$r_qpkg_path/config
@@ -66,10 +66,10 @@ export NZBHYDRA_TEMP_FOLDER=$qpkg_temp_path
 interpreter_pathfile=/opt/bin/python3
 source_asset_filename_match=${source_url_arch}-linux.zip
 daemon_launch_cmd="$daemon_exec_pathfile $daemon_script_pathfile --nobrowser --daemon --datafolder $qpkg_config_path --pidfile $daemon_pid_pathfile"
-get_ui_listening_address_cmd='$r_yq_cmd ".main.host" $qpkg_config_pathfile'
-get_ui_port_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
-get_ui_port_secure_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
-get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".main.ssl" $qpkg_config_pathfile) = true ]]';}
+get_ui_listening_address_cmd='$c_yq ".main.host" $qpkg_config_pathfile'
+get_ui_port_cmd='$c_yq ".main.port" $qpkg_config_pathfile'
+get_ui_port_secure_cmd='$c_yq ".main.port" $qpkg_config_pathfile'
+get_ui_port_secure_enabled_test_cmd='[[ $($c_yq ".main.ssl" $qpkg_config_pathfile) = true ]]';}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")

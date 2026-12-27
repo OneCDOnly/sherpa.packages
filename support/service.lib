@@ -53,12 +53,6 @@ for re in \\bd\\b \\bD\\b \\bdebug\\b \\bdbug\\b \\bverbose\\b;do [[ $r_user_arg
 useropt_debug=true
 useropt_verbose=true
 break;done;UnsetError
-r_git_cmd=/opt/bin/git
-r_gnu_less_cmd=/opt/bin/less
-r_gnu_more_cmd=/opt/bin/more
-readonly r_git_cmd
-readonly r_gnu_less_cmd
-readonly r_gnu_more_cmd
 e_noact='undefined action'
 e_nochk='undefined checksum'
 e_nocmd='undefined command'
@@ -165,7 +159,7 @@ InitService
 if IsVarDefined qpkg_bin_path;then export PATH=$qpkg_bin_path:$r_opkg_path:$(sed "s|$qpkg_bin_path||;s|$r_opkg_path||"<<<"$PATH");else export PATH=$r_opkg_path:$(sed "s|$r_opkg_path||"<<<"$PATH");fi;IsVarDefined qpkg_config_path&&export HOME=$qpkg_config_path
 IsVarDefined qpkg_temp_path&&export TMPDIR=$qpkg_temp_path
 if IsVarDefined source_repo_domain&&IsVarDefined source_repo_owner&&IsVarDefined source_repo_project_name;then source_url=https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git
-elif IsVarDefined source_asset_url;then source_url=$source_asset_url;fi;SetCMDs
+elif IsVarDefined source_asset_url;then source_url=$source_asset_url;fi;SetCmds
 curl_insecure_opt=''
 IsOsCanSecureDownload||curl_insecure_opt=' --insecure'
 get_remote_filename_timeout_seconds=5
@@ -180,7 +174,7 @@ GetApplVersion
 DisableOpkgDaemonStart
 IsSupportAutoUpdate&&IsAutoUpdateMissing&&DisableAutoUpdate>/dev/null
 /bin/rm -f "$r_screen_conf_pathfile"
-if IsQpkgArr&&[[ -s $qpkg_config_pathfile ]]&&$r_grep_cmd O${r_qpkg_name} "$qpkg_config_pathfile" &>/dev/null;then $r_sed_cmd -i "s|O${r_qpkg_name}|$r_qpkg_name|g" "$qpkg_config_pathfile";fi;if IsDaemonInScreen&&[[ ! -s $r_screen_conf_pathfile ]];then echo -e "logfile $r_screen_log_pathfile\nlogfile flush 1\ndeflog on">"$r_screen_conf_pathfile";fi;}
+if IsQpkgArr&&[[ -s $qpkg_config_pathfile ]]&&$c_grep O${r_qpkg_name} "$qpkg_config_pathfile" &>/dev/null;then $c_sed -i "s|O${r_qpkg_name}|$r_qpkg_name|g" "$qpkg_config_pathfile";fi;if IsDaemonInScreen&&[[ ! -s $r_screen_conf_pathfile ]];then echo -e "logfile $r_screen_log_pathfile\nlogfile flush 1\ndeflog on">"$r_screen_conf_pathfile";fi;}
 LoadUserVarDefaults(){ allow_access_to_sys_packages=false
 can_restart_to_update=false
 check_network_before_start=false
@@ -253,42 +247,32 @@ get_ui_listening_address_cmd=undefined
 get_ui_port_cmd=undefined
 get_ui_port_secure_cmd=undefined
 get_ui_port_secure_enabled_test_cmd=undefined;}
-SetCMDs(){ local -a a
-local -a b
-local c
-a=()
-b=()
-a=(cat chmod date df ln ls md5sum mkdir mknod mktemp mv pidof ping ps rm rmdir sh tar touch tr uname uniq)
-b+=("${a[@]/#//bin/}")
-a=(curl getcfg ldd rmcfg setcfg)
-b+=("${a[@]/#//sbin/}")
-a=(basename cp cut dirname du free head openssl readlink stat tail tee unzip uptime wc which xargs)
-b+=("${a[@]/#//usr/bin/}")
-a=(python2)
-b+=("${a[@]/#//usr/local/bin/}")
-a=(7z qpkg_service)
-b+=("${a[@]/#//usr/local/sbin/}")
-a=(screen)
-b+=("${a[@]/#//usr/sbin/}")
-for c in "${b[@]}";do if ! [[ -x $c ]];then echo 'QPKG file missing!'
-return 1;fi;readonly r_"$(/usr/bin/basename "$c")"_cmd=$c;done;a=()
-b=()
-if IsVarDefined qpkg_bin_path;then if [[ -x $qpkg_bin_path/busybox ]];then case $r_nas_qpkg_arch in a19)
-a=();;*)a=(awk grep sleep sort)
-esac;a+=(dd find less more nice printf seq stty)
-b+=("${a[@]/#/$qpkg_bin_path/}")
-for c in "${b[@]}";do [[ ! -L $c ||$($r_readlink_cmd $c) != $qpkg_bin_path/busybox ]]||continue
-$r_ln_cmd -sf "$qpkg_bin_path/busybox" "$c";done;fi
-a=(jq tmq yq)
-b+=("${a[@]/#/$qpkg_bin_path/}")
-if [[ -x /opt/bin/opkg ]];then case $r_nas_qpkg_arch in a19)
-a=(awk grep sleep sort)
-b+=("${a[@]/#//opt/bin/}")
-esac;fi
-a=(sed)
-b+=("${a[@]/#//opt/bin/}")
-for c in "${b[@]}";do readonly r_"$($r_basename_cmd "$c")"_cmd=$c;done;fi
-return 0;}
+SetCmds(){ local -a cmds
+local -a paths
+local cmd
+local cmdname
+local path
+local target
+cmd=''
+cmdname=''
+cmds=()
+path=''
+paths=()
+target=''
+cmds=(7z awk basename curl date dd df dirname du find free grep jq ldd less md5sum more nice ping ps readlink renice screen sed sha1sum sleep sort stat tar tee timeout tmq uname unzip wc yq)
+paths=($r_qpkg_path/bin /opt/bin /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin)
+for cmd in "${cmds[@]}";do cmdname=c_${cmd}
+printf -v "$cmdname" '%s' undefined
+for path in "${paths[@]}";do target=$path/$cmd
+[[ -e $target &&-x $target ]]||continue
+printf -v "$cmdname" '%s' "$target"
+break;done;if [[ -z ${!cmdname+x} ]];then case $cmd in nice|timeout)
+:;;jq|tmq|yq)
+:;;*)IsCriticalFile "$cmd"||return
+esac;fi;done;c_git=/opt/bin/git
+c_opkg=/opt/bin/opkg
+c_python3=/opt/bin/python3
+c_pip=$c_python3' -m pip';}
 StartQpkg(){ IsNtError||return
 IsStart&&ShowQpkgStates
 if IsFuncExist PreStartQpkgCustom;then PreStartQpkgCustom
@@ -312,7 +296,7 @@ if IsPorts;then LoadPorts app
 WatchForPortsActive&&return
 Display '! no response from port(s)';else exit;fi;fi
 exit 1;}
-CreateUserlinkToExec(){ if IsVarDefined userlink_pathfile;then if [[ ! -L $userlink_pathfile &&-s $launcher_pathfile ]];then $r_ln_cmd -s "$launcher_pathfile" "$userlink_pathfile"
+CreateUserlinkToExec(){ if IsVarDefined userlink_pathfile;then if [[ ! -L $userlink_pathfile &&-s $launcher_pathfile ]];then /bin/ln -s "$launcher_pathfile" "$userlink_pathfile"
 if [[ -L $userlink_pathfile ]];then DisplayAndCommitInfoToServiceLog "symlink created: $userlink_pathfile";else DisplayAndCommitErrorToAllLogs "unable to create symlink to $r_qpkg_name launcher"
 SetError;return;fi;else DisplayAndCommitInfoToServiceLog "symlink exists: $userlink_pathfile";fi;return;fi;}
 RemoveUserlinkToExec(){ if IsVarDefined userlink_pathfile;then if [[ -L $userlink_pathfile ]];then /bin/rm -f "$userlink_pathfile"
@@ -351,7 +335,7 @@ c=0
 msg=''
 IsVarDefined r_screen_log_pathfile&&[[ -s $r_screen_log_pathfile ]]&&/bin/rm "$r_screen_log_pathfile"
 IsDaemonInScreen&&a+=' (in screen session)'
-if(( nice_daemon_to != 0 ))&&(( nice_daemon_to>= -20 ))&&(( nice_daemon_to<= 19 ))&&[[ -x $r_nice_cmd ]];then b="$r_nice_cmd -n $nice_daemon_to sh -c '$daemon_launch_cmd'"
+if(( nice_daemon_to != 0 ))&&(( nice_daemon_to>= -20 ))&&(( nice_daemon_to<= 19 ))&&[[ -x $c_nice ]];then b="$c_nice -n $nice_daemon_to sh -c '$daemon_launch_cmd'"
 DisplayAndCommitInfoToServiceLog "nice daemon to: $nice_daemon_to";fi;if UsesConfig possible;then ConfirmIsVarDefined qpkg_config_path "${qpkg_config_path:-}" "$e_nopth"||return;fi;while true;do failed=false
 IsDaemonInScreen&&/bin/rm -f "$r_screen_log_pathfile"
 if ! DisplayRunAndLog "$a" "$b" log:failure-only "$run_daemon_in_screen_session";then DisplayAndCommitWarnToServiceLog 'there has been a launch failure'
@@ -398,7 +382,7 @@ d=0
 (( d>1 ))||return
 DisplayAndCommitProcessWaitToServiceLog "$a PID $d with SIGTERM (no-more than $b second$(Pluralise "$b"))"
 kill "$d"
-while true;do while [[ -d /proc/$d ]];do $r_sleep_cmd 1
+while true;do while [[ -d /proc/$d ]];do $$c_sleep 1
 (( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitOutcomeToServiceLog failed
@@ -448,7 +432,7 @@ if IsSiteUp "$source_asset_url";then release_package_filename=$(RequestLatestRel
 if(( $? == 0 ))&&IsVarDefined release_package_filename;then DisplayAndCommitOutcomeToServiceLog OK
 DisplayAndCommitDoneToServiceLog "matching asset filename: $release_package_filename";else DisplayAndCommitOutcomeToServiceLog failed
 DisplayAndCommitErrorToAllLogs "$release_package_filename"
-release_package_filename='';fi;else DisplayAndCommitErrorToAllLogs 'unable to access remote site';fi;if ! IsVarDefined release_package_filename&&IsVarDefined release_package_url;then release_package_filename=$($r_basename_cmd "$release_package_url");fi;if ! IsVarDefined release_package_name_ref_pathfilename&&IsVarDefined release_package_filename&&IsVarDefined release_package_url;then release_package_name_ref_pathfilename=$($r_dirname_cmd "$release_package_pathfile")/$release_package_filename;fi;if IsVarDefined release_package_name_ref_pathfilename&&IsVarDefined release_package_filename;then DisplayAndCommitProcessWaitToServiceLog 'asset name reference exists locally'
+release_package_filename='';fi;else DisplayAndCommitErrorToAllLogs 'unable to access remote site';fi;if ! IsVarDefined release_package_filename&&IsVarDefined release_package_url;then release_package_filename=$($c_basename "$release_package_url");fi;if ! IsVarDefined release_package_name_ref_pathfilename&&IsVarDefined release_package_filename&&IsVarDefined release_package_url;then release_package_name_ref_pathfilename=$($c_dirname "$release_package_pathfile")/$release_package_filename;fi;if IsVarDefined release_package_name_ref_pathfilename&&IsVarDefined release_package_filename;then DisplayAndCommitProcessWaitToServiceLog 'asset name reference exists locally'
 if [[ -s $release_package_name_ref_pathfilename ]];then DisplayAndCommitOutcomeToServiceLog true;else DisplayAndCommitOutcomeToServiceLog false
 refresh_release_package=true
 /bin/rm -f "$release_package_pathfile";fi;fi;fi;fi
@@ -466,11 +450,11 @@ if(( daemon_port<= 0&&ui_port<= 0&&ui_port_secure<= 0 ));then DisplayAndCommitEr
 SetError;return
 elif IsNtPortAvailable $ui_port||IsNtPortAvailable $ui_port_secure;then DisplayAndCommitErrorToAllLogs "ports $ui_port or $ui_port_secure are already in-use"
 a=$(/usr/sbin/lsof -i :$ui_port -Fp)
-DisplayAndCommitInfoToAllLogs "process details for port $ui_port: $a: PID $([[ -n ${a:-} ]]&&$r_tr_cmd '\000' ' '</proc/"${a/p/}"/cmdline)"
+DisplayAndCommitInfoToAllLogs "process details for port $ui_port: $a: PID $([[ -n ${a:-} ]]&&/bin/tr '\000' ' '</proc/"${a/p/}"/cmdline)"
 a=$(/usr/sbin/lsof -i :$ui_port_secure -Fp)
-DisplayAndCommitInfoToAllLogs "process details for secure port $ui_port_secure: PID $a: $([[ -n ${a:-} ]]&&$r_tr_cmd '\000' ' '</proc/"${a/p/}"/cmdline)"
+DisplayAndCommitInfoToAllLogs "process details for secure port $ui_port_secure: PID $a: $([[ -n ${a:-} ]]&&/bin/tr '\000' ' '</proc/"${a/p/}"/cmdline)"
 SetError;return;fi;}
-ShowHelp(){ Display "$(TextBrightWhite "$($r_basename_cmd "$0")") v$r_service_script_version • a service control script for the $(FormatAsPackageName $r_qpkg_name) QPKG";Display;Display "Usage: $0 [ACTION] [OPTION]";Display;Display '[ACTION] must be one of the following:'
+ShowHelp(){ Display "$(TextBrightWhite "$($c_basename "$0")") v$r_service_script_version • a service control script for the $(FormatAsPackageName $r_qpkg_name) QPKG";Display;Display "Usage: $0 [ACTION] [OPTION]";Display;Display '[ACTION] must be one of the following:'
 DisplayAsHelp 'activate, start' "start $(FormatAsPackageName $r_qpkg_name) if inactive"
 IsSupportBackup&&DisplayAsHelp 'b, backup' "backup current $(FormatAsPackageName $r_qpkg_name) configuration to persistent storage"
 IsSourcedOnline&&DisplayAsHelp clean "delete & re-download $(FormatAsPackageName $r_qpkg_name) files from source$(IsSupportBackup&&printf '. Configuration will be retained')"
@@ -530,10 +514,10 @@ break;done;for a in $r_qpkg_pypi_module_lists_path/recommended.txt $qpkg_repo_pa
 recommended_modules_pathfile=$a
 break;done;for a in $r_qpkg_pypi_module_lists_path/rename.txt;do [[ -n $a &&-s $a ]]||continue
 renamed_modules_pathfile=$a
-break;done;if [[ -n $excluded_modules_pathfile &&-s $excluded_modules_pathfile ]];then module_exclusions=$($r_tr_cmd '\n' ' '<<<"$(StripComments "$(<"$excluded_modules_pathfile")")")
+break;done;if [[ -n $excluded_modules_pathfile &&-s $excluded_modules_pathfile ]];then module_exclusions=$(/bin/tr '\n' ' '<<<"$(StripComments "$(<"$excluded_modules_pathfile")")")
 module_exclusions=${module_exclusions%* }
-[[ -n $module_exclusions ]]&&[[ -x $r_sed_cmd ]]&&re="${module_exclusions// /|}"
-if [[ -n $re ]];then for a in $essential_modules_pathfile $required_modules_pathfile $recommended_modules_pathfile;do if [[ -n $a &&-s $a &&-x $r_sed_cmd ]];then cmd="$r_sed_cmd -i -E '/^(${re})([^[:alnum:]-].*$|$)/Id' '$a'"
+[[ -n $module_exclusions ]]&&[[ -x $c_sed ]]&&re="${module_exclusions// /|}"
+if [[ -n $re ]];then for a in $essential_modules_pathfile $required_modules_pathfile $recommended_modules_pathfile;do if [[ -n $a &&-s $a &&-x $c_sed ]];then cmd="$c_sed -i -E '/^(${re})([^[:alnum:]-].*$|$)/Id' '$a'"
 DisplayRunAndLog "exclude problematic PyPI modules from '$a'" "$cmd" log:failure-only;fi;done;fi;fi;for a in $base_modules_pathfile $essential_modules_pathfile $required_modules_pathfile $recommended_modules_pathfile;do if [[ -n $a &&-s $a ]];then DisplayRunAndLog "install PyPI modules from '$a'" "export LDFLAGS='-Wl,-z,max-page-size=0x10000' TMPDIR='$qpkg_temp_path';$venv_pip_pathfile install $no_pip_deps --no-input --upgrade pip --requirement '$a'" log:failure-only
 if(( $?>0 ))&&[[ $silence_pypi_errors = false ]];then CommitWarnToServiceLog 'PyPI module installation failed';fi;no_pips_installed=false;fi;done;if [[ -n $renamed_modules_pathfile &&-s $renamed_modules_pathfile ]];then for a in $(StripComments "$(<"$renamed_modules_pathfile")");do RenameSharedObjectFile "$a";done;fi
 if IsSupportGetApplVersion;then ConfirmIsVarDefined venv_python_pathfile "${venv_python_pathfile:-}" "$e_nopfi"||return
@@ -543,28 +527,28 @@ if [[ -x $qpkg_bin_path/find &&$new_env = false &&-s $r_appl_version_store_pathf
 StripComments(){ [[ -n $1 ]]||return
 local a
 a=$1
-a=$($r_sed_cmd -e '/^#[[:space:]].*/d;/#$/d;s/[[:space:]]#[[:space:]].*//'<<<"$a")
-a=$($r_sed_cmd -e 's/^[[:space:]]*//'<<<"$a")
-a=$($r_sed_cmd 's/[[:space:]]*$//'<<<"$a")
-a=$($r_sed_cmd "/^$/d"<<<"$a")
+a=$($c_sed -e '/^#[[:space:]].*/d;/#$/d;s/[[:space:]]#[[:space:]].*//'<<<"$a")
+a=$($c_sed -e 's/^[[:space:]]*//'<<<"$a")
+a=$($c_sed 's/[[:space:]]*$//'<<<"$a")
+a=$($c_sed "/^$/d"<<<"$a")
 echo "$a";}
 BackupConfig(){ ConfirmIsVarDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi"||return
-if ! DisplayRunAndLog 'update configuration backup' "$r_tar_cmd --create --gzip --file='$qpkg_backup_pathfile' --directory='$r_qpkg_path'/config ." log:failure-only;then SetError;return;fi;}
+if ! DisplayRunAndLog 'update configuration backup' "$c_tar --create --gzip --file='$qpkg_backup_pathfile' --directory='$r_qpkg_path'/config ." log:failure-only;then SetError;return;fi;}
 RestoreConfig(){ ConfirmIsVarDefined qpkg_backup_pathfile "${qpkg_backup_pathfile:-}" "$e_nopfi"||return
 if [[ ! -f $qpkg_backup_pathfile ]];then DisplayAndCommitErrorToAllLogs "unable to restore configuration: no backup file was found"
-SetError;return;fi;if ! DisplayRunAndLog 'restore configuration backup' "$r_tar_cmd --extract --gzip --file='$qpkg_backup_pathfile' --directory='$r_qpkg_path'/config" log:failure-only;then SetError;return;fi;IsQpkgMigrated&&MigrateConfig;}
+SetError;return;fi;if ! DisplayRunAndLog 'restore configuration backup' "$c_tar --extract --gzip --file='$qpkg_backup_pathfile' --directory='$r_qpkg_path'/config" log:failure-only;then SetError;return;fi;IsQpkgMigrated&&MigrateConfig;}
 ResetConfig(){ ConfirmIsVarDefined r_qpkg_path "${r_qpkg_path:-}" "$e_nopth"||return
-if IsVarDefined qpkg_config_default_pathfile;then if ! DisplayRunAndLog 'reset configuration' "/bin/mv '$qpkg_config_default_pathfile' '$r_qpkg_path';/bin/rm -rf '$r_qpkg_path'/config/*;$r_mkdir_cmd -p '$($r_dirname_cmd "$qpkg_config_default_pathfile")';/bin/mv '$r_qpkg_path/$($r_basename_cmd "$qpkg_config_default_pathfile")' '$qpkg_config_default_pathfile'" log:failure-only;then SetError;return;fi;else
+if IsVarDefined qpkg_config_default_pathfile;then if ! DisplayRunAndLog 'reset configuration' "/bin/mv '$qpkg_config_default_pathfile' '$r_qpkg_path';/bin/rm -rf '$r_qpkg_path'/config/*;/bin/mkdir -p '$($c_dirname "$qpkg_config_default_pathfile")';/bin/mv '$r_qpkg_path/$($c_basename "$qpkg_config_default_pathfile")' '$qpkg_config_default_pathfile'" log:failure-only;then SetError;return;fi;else
 if ! DisplayRunAndLog 'reset configuration' "/bin/rm -rf '$r_qpkg_path'/config/*" log:failure-only;then SetError;return;fi;fi;}
 MigrateConfig(){ IsNtConfigMigrated||return
 ConfirmIsVarDefined qpkg_config_pathfile "${qpkg_config_pathfile:-}" "$e_nopfi"||return
 ConfirmIsVarDefined qpkg_config_default_pathfile "${qpkg_config_default_pathfile:-}" "$e_nopfi"||return
-[[ -s $qpkg_config_pathfile ]]&&$r_sed_cmd -i "s|O$r_qpkg_name|$r_qpkg_name|g" "$qpkg_config_pathfile"
-[[ -s $qpkg_config_default_pathfile ]]&&$r_sed_cmd -i "s|O$r_qpkg_name|$r_qpkg_name|g" "$qpkg_config_default_pathfile"
+[[ -s $qpkg_config_pathfile ]]&&$c_sed -i "s|O$r_qpkg_name|$r_qpkg_name|g" "$qpkg_config_pathfile"
+[[ -s $qpkg_config_default_pathfile ]]&&$c_sed -i "s|O$r_qpkg_name|$r_qpkg_name|g" "$qpkg_config_default_pathfile"
 /sbin/setcfg $r_qpkg_name Migrated TRUE -f /etc/config/qpkg.conf;}
 MakePaths(){ local a
-if [[ -d $r_qpkg_path ]];then for a in "$qpkg_config_path" "$qpkg_pip_path" "$qpkg_repo_path" "$qpkg_temp_path" "$qpkg_venv_path" "$r_qpkg_log_path";do IsVarDefined a&&[[ ! -d $a ]]&&$r_mkdir_cmd -p "$a";done;fi
-IsVarDefined r_backup_path&&[[ ! -d $r_backup_path ]]&&$r_mkdir_cmd -p "$r_backup_path";}
+if [[ -d $r_qpkg_path ]];then for a in "$qpkg_config_path" "$qpkg_pip_path" "$qpkg_repo_path" "$qpkg_temp_path" "$qpkg_venv_path" "$r_qpkg_log_path";do IsVarDefined a&&[[ ! -d $a ]]&&/bin/mkdir -p "$a";done;fi
+IsVarDefined r_backup_path&&[[ ! -d $r_backup_path ]]&&/bin/mkdir -p "$r_backup_path";}
 LoadPorts(){ case $1 in app)
 DisplayAndCommitProcessWaitToServiceLog 'load ports from configuration file'
 IsVarDefined get_ui_port_cmd&&ui_port=$(eval "$get_ui_port_cmd")
@@ -621,11 +605,11 @@ elif IsVarDefined source_repo_branch;then source_repo_branchtag=$source_repo_bra
 SetError;return;fi;WatchForGit||return
 branch_opt="--branch $source_repo_branchtag $branch_depth"
 if [[ ! -d $qpkg_repo_path/.git ]];then if [[ -d $qpkg_repo_path ]];then /bin/rm -rf "$qpkg_repo_path"
-$r_mkdir_cmd "$qpkg_repo_path";fi;opts="clone $progress_opt $branch_opt $hide_advice_opt '$source_url' '$qpkg_repo_path'"
-DisplayRunAndLog "create $(FormatAsPackageName "$r_qpkg_name") from remote repository" "cd /tmp;$r_git_cmd $opts" log:failure-only
+/bin/mkdir "$qpkg_repo_path";fi;opts="clone $progress_opt $branch_opt $hide_advice_opt '$source_url' '$qpkg_repo_path'"
+DisplayRunAndLog "create $(FormatAsPackageName "$r_qpkg_name") from remote repository" "cd /tmp;$c_git $opts" log:failure-only
 if(( $? != 0 ))&&[[ $useropt_verbose = true ]];then DisplayAndCommitErrorToAllLogs 'clone failed'
-SetError;return;fi;elif IsUpdate||IsAutoUpdate;then opts="-C '$qpkg_repo_path' clean -f;$r_git_cmd -C '$qpkg_repo_path' reset --hard origin/$source_repo_branchtag;$r_git_cmd -C '$qpkg_repo_path' pull"
-DisplayRunAndLog "update $(FormatAsPackageName "$r_qpkg_name") from remote repository" "cd /tmp;$r_git_cmd $opts" log:failure-only
+SetError;return;fi;elif IsUpdate||IsAutoUpdate;then opts="-C '$qpkg_repo_path' clean -f;$c_git -C '$qpkg_repo_path' reset --hard origin/$source_repo_branchtag;$c_git -C '$qpkg_repo_path' pull"
+DisplayRunAndLog "update $(FormatAsPackageName "$r_qpkg_name") from remote repository" "cd /tmp;$c_git $opts" log:failure-only
 (( $? != 0 ))&&[[ $useropt_verbose = true ]]&&DisplayAndCommitErrorToAllLogs 'update failed';fi;active_tag=$(GetActiveGitTag "$qpkg_repo_path")
 active_branch=$(GetActiveGitBranch "$qpkg_repo_path")
 ShowRepoStates
@@ -644,9 +628,9 @@ IsVarDefined qpkg_temp_path&&[[ -d $qpkg_temp_path ]]&&DisplayRunAndLog 'clean t
 MakePaths;}
 WatchForGit(){ if IsNtQpkgInstalled Entware;then DisplayAndCommitErrorToAllLogs "'git' unavailable: Entware is not installed"
 SetError;return;fi;if IsNtQpkgEnabled Entware;then DisplayAndCommitErrorToAllLogs "'git' unavailable: Entware is not enabled"
-SetError;return;fi;if WatchForFileToAppear "$r_git_cmd" 300;then if IsVarDefined qpkg_bin_path;then export PATH=$qpkg_bin_path:$r_opkg_path:$($r_sed_cmd "s|$qpkg_bin_path||;s|$r_opkg_path||"<<<"$PATH");else export PATH=$r_opkg_path:$($r_sed_cmd "s|$r_opkg_path||"<<<"$PATH");fi;return;fi;SetError;return;}
+SetError;return;fi;if WatchForFileToAppear "$c_git" 300;then if IsVarDefined qpkg_bin_path;then export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||"<<<"$PATH");else export PATH=$r_opkg_path:$($c_sed "s|$r_opkg_path||"<<<"$PATH");fi;return;fi;SetError;return;}
 RefreshScreenPidFile(){ [[ $r_screen_pid_pathfile != undefined ]]||return
-if IsDaemonCheck;then UpdatePidPathFile "$r_screen_pid_pathfile" $r_screen_cmd "$daemon_check_pathfile";else UpdatePidPathFile "$r_screen_pid_pathfile" $r_screen_cmd "$daemon_exec_pathfile";fi;}
+if IsDaemonCheck;then UpdatePidPathFile "$r_screen_pid_pathfile" $c_screen "$daemon_check_pathfile";else UpdatePidPathFile "$r_screen_pid_pathfile" $c_screen "$daemon_exec_pathfile";fi;}
 RefreshDaemonPidFile(){ [[ $daemon_pid_pathfile != undefined ]]||return
 if IsDaemonCheck;then UpdatePidPathFile "$daemon_pid_pathfile" "$daemon_check_pathfile";else UpdatePidPathFile "$daemon_pid_pathfile" "$daemon_exec_pathfile" "$daemon_script_pathfile";fi;}
 UpdatePidPathFile(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
@@ -688,15 +672,15 @@ PauseForStartPid(){ IsNtError||return
 local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$wait_pid_start_seconds")
-if [[ $daemon_pidfile_is_managed_by_app = true ]];then if WatchForFileToAppear "$daemon_pid_pathfile" "$(CalcAdaptiveSeconds "$watch_pidfile_start_seconds")";then $r_sleep_cmd 1;fi;fi
+if [[ $daemon_pidfile_is_managed_by_app = true ]];then if WatchForFileToAppear "$daemon_pid_pathfile" "$(CalcAdaptiveSeconds "$watch_pidfile_start_seconds")";then $$c_sleep 1;fi;fi
 if IsRecheckDaemonAfterLaunch;then DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still alive"
-for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';fi;RefreshDaemonPidFile||return;}
 PauseForKillPid(){ local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$wait_pid_kill_seconds")
 if [[ $recheck_daemon_pid_after_kill = true ]];then DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still dead"
-for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';fi;! RefreshDaemonPidFile||return;}
 PauseForScreenLogFailedLaunch(){ local -i a
 local -i i
@@ -704,7 +688,7 @@ local -i wait_screen_update_seconds
 wait_screen_update_seconds=5
 a=$(CalcAdaptiveSeconds "$wait_screen_update_seconds")
 DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") for screen log to be updated"
-for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';}
 WatchForAnyInterfaceUp(){ local -i a
 local -i i
@@ -712,7 +696,7 @@ local interface_name
 interface_name=''
 a=$(CalcAdaptiveSeconds "$watch_interface_up_seconds")
 if ! IsAnyInterfaceUp;then DisplayAndCommitProcessWaitToServiceLog "watch for a network interface to become operational (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,"
 if IsAnyInterfaceUp;then Display OK
 CommitToServiceLog "found in $i second$(Pluralise "$i")"
@@ -727,7 +711,7 @@ local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$watch_pid_start_seconds")
 if [[ ! -s $daemon_pid_pathfile ]];then DisplayAndCommitProcessWaitToServiceLog "watch for daemon process name to appear (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,"
 if IsDaemonInScreen&&IsNtScreenActive;then DisplayAndCommitOutcomeToServiceLog abort
 DisplayAndCommitErrorToServiceLog 'screen session inactive: there has been a launch failure'
@@ -744,7 +728,7 @@ WatchForFileToAppear(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
 local -i a
 local -i i
 if [[ -n $2 ]];then a=$2;else a=30;fi;if [[ ! -e $1 ]];then DisplayAndCommitProcessWaitToServiceLog "watch for $1 to appear in filesystem (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $r_sleep_cmd 1
+(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
 DisplayWait "$i,"
 if [[ -e $1 ]];then Display OK
 CommitToServiceLog "visible after $i second$(Pluralise "$i")"
@@ -757,7 +741,7 @@ return 0;}
 ViewLog(){ if [[ -s $r_service_log_pathfile ]];then DisplayFileInViewport "$r_service_log_pathfile" linenumbers:on scrollto:end;else Display "service log not found: $r_service_log_pathfile"
 SetError;return;fi;return 0;}
 DisplayFileInViewport(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
-$r_sed_cmd -i '1{/^[[:space:]]*$/d};${/^[[:space:]]*$/d}' "$1"
+$c_sed -i '1{/^[[:space:]]*$/d};${/^[[:space:]]*$/d}' "$1"
 [[ -s $1 ]]||return
 local -a b
 local arg
@@ -783,7 +767,7 @@ for arg in "${b[@]}";do [[ $arg = headers:on ]]&&headers=true
 [[ $arg = linenumbers:on ]]&&linenumbers=true
 [[ $arg = linewrap:on ]]&&linewrap=true
 [[ $arg = scrollto:end ]]&&scrolltoend=true;done;echo
-if [[ $useropt_verbose = false &&-x $r_gnu_less_cmd ]];then options+=' --tilde'
+if [[ $useropt_verbose = false &&-x $c_less ]];then options+=' --tilde'
 options+=' --mouse'
 options+=' --RAW-CONTROL-CHARS'
 options+=' --shift=4'
@@ -793,24 +777,24 @@ options+=' --redraw-on-quit'
 if IsReportLargerThanViewport "$report_pathfile";then IsGnuLessSupportHeaders&&[[ $headers = true ]]&&options+=" --header=1,$(CalcReportFirstColumnWidth "$report_pathfile")"
 [[ $linewrap = false ]]&&options+=' --chop-long-lines'
 [[ $scrolltoend = true ]]&&options+=' +G';fi;[[ $linenumbers = true ]]&&options+=' --LINE-NUMBERS'
-LESSSECURE=1 $r_gnu_less_cmd $options --prompt "$r_prompt" "$report_pathfile"
-elif [[ $useropt_verbose = false &&-x $r_less_cmd ]];then $r_less_cmd "$report_pathfile"
-elif [[ $useropt_verbose = false &&-x $r_gnu_more_cmd ]];then $r_gnu_more_cmd "$report_pathfile"
-elif [[ $useropt_verbose = false &&-x $r_more_cmd ]];then $r_more_cmd "$report_pathfile"
-elif [[ -x $r_cat_cmd ]];then [[ $linenumbers = true ]]&&options=' --number'
-$r_cat_cmd $options "$report_pathfile";else echo -e "$(<"$report_pathfile")";fi;}
+LESSSECURE=1 $c_less $options --prompt "$r_prompt" "$report_pathfile"
+elif [[ $useropt_verbose = false &&-x $c_less ]];then $c_less "$report_pathfile"
+elif [[ $useropt_verbose = false &&-x $c_more ]];then $c_more "$report_pathfile"
+elif [[ $useropt_verbose = false &&-x $c_more ]];then $c_more "$report_pathfile"
+elif [[ -x /bin/cat ]];then [[ $linenumbers = true ]]&&options=' --number'
+/bin/cat $options "$report_pathfile";else echo -e "$(<"$report_pathfile")";fi;}
 CalcReportFirstColumnWidth(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
 [[ -s $1 ]]||return
 local a
 local b
 local c
 a=$(<"$1")
-a=$($r_sed_cmd '/^#[[:space:]].*/d;/#$/d;s/[[:space:]]#[[:space:]].*//'<<<"$a")
-a=$($r_sed_cmd 's/[[:space:]]*$//'<<<"$a")
-a=$($r_sed_cmd '/^$/d'<<<"$a")
-a=$($r_head_cmd -n1<<<"$a")
-b=$($r_cut_cmd -f2 -d:<<<"$a"):
-b=$($r_sed_cmd 's/^[[:space:]]*//'<<<"$b")
+a=$($c_sed '/^#[[:space:]].*/d;/#$/d;s/[[:space:]]#[[:space:]].*//'<<<"$a")
+a=$($c_sed 's/[[:space:]]*$//'<<<"$a")
+a=$($c_sed '/^$/d'<<<"$a")
+a=$(/usr/bin/head -n1<<<"$a")
+b=$(/bin/cut -f2 -d:<<<"$a"):
+b=$($c_sed 's/^[[:space:]]*//'<<<"$b")
 c=${a%%$b*}
 printf '%s' "${#c}";}
 EnsureConfigFileExists(){ IsSupportResetConfig||return 0
@@ -821,9 +805,9 @@ if IsFuncExist GenerateUserPassCustom;then GenerateUserPassCustom;else GenerateU
 if UsesVirtualConfig&&[[ -s $qpkg_config_pathfile ]];then if [[ -s $qpkg_config_virtual_pathfile &&! -L $qpkg_config_virtual_pathfile ]];then /bin/mv "$qpkg_config_virtual_pathfile" "$qpkg_config_pathfile"
 DisplayAndCommitInfoToServiceLog 'existing file is now configuration file';fi;fi;}
 EnsureVirtualConfigFileExists(){ IsSupportResetConfig||return 0
-if UsesVirtualConfig&&[[ -s $qpkg_config_pathfile ]];then if [[ ! -L $qpkg_config_virtual_pathfile ]];then $r_ln_cmd -s "$qpkg_config_pathfile" "$qpkg_config_virtual_pathfile"
+if UsesVirtualConfig&&[[ -s $qpkg_config_pathfile ]];then if [[ ! -L $qpkg_config_virtual_pathfile ]];then /bin/ln -s "$qpkg_config_pathfile" "$qpkg_config_virtual_pathfile"
 DisplayAndCommitInfoToServiceLog 'created virtual link to configuration file'
-elif [[ ! -s $qpkg_config_virtual_pathfile ]];then $r_ln_cmd -sf "$qpkg_config_pathfile" "$qpkg_config_virtual_pathfile"
+elif [[ ! -s $qpkg_config_virtual_pathfile ]];then /bin/ln -sf "$qpkg_config_pathfile" "$qpkg_config_virtual_pathfile"
 DisplayAndCommitInfoToServiceLog 'existing link broken, re-created link to configuration file';fi;fi;}
 GenerateUserPassLibrary(){ :;}
 SaveApplVersion(){ IsVarDefined appl_version&&echo "$appl_version">"$r_appl_version_store_pathfile";}
@@ -832,7 +816,7 @@ ConfirmIsVarDefined 2 "${2:-}" "$e_nocmd"||return
 local -i z
 local a
 local r_log_pathfile
-a=$($r_tr_cmd -s ' '<<<"$2")
+a=$(/bin/tr -s ' '<<<"$2")
 r_log_pathfile=$(/bin/mktemp $r_sys_log_path/"${FUNCNAME[0]}"_XXXXXX)
 z=0
 local -r r_log_pathfile
@@ -859,7 +843,7 @@ if [[ $useropt_debug = true ]];then exec_msg='{ exec'
 exec_msg+=':'
 if IsHaveSingleQuote "$1";then exec_msg+=" \"$1\"";else exec_msg+=" '$1'";fi;Display
 Display "$exec_msg";fi;if [[ $run_in_screen = true ]];then FormatAsCommand "$1">>"$r_screen_log_pathfile"
-SCREENDIR=$r_screen_socket_path $r_screen_cmd -c "$r_screen_conf_pathfile" -dmLS "$r_qpkg_name" sh -c "$1"
+SCREENDIR=$r_screen_socket_path $c_screen -c "$r_screen_conf_pathfile" -dmLS "$r_qpkg_name" sh -c "$1"
 z=$?
 elif [[ $useropt_debug = true ]];then r_executer_log_pipe=$r_sys_run_path/pipe-$(/bin/date +%s%N)
 local -r r_executer_log_pipe
@@ -908,9 +892,9 @@ b=$(( ( r_debug_log_datawidth - ${#a} ) / 2 ))
 c=$(( r_debug_log_datawidth - ${#a} - b ))
 eval printf '%0.s•' "{1..$b}";printf '%s' "$a";eval printf '%0.s•' "{1..$c}";echo;}
 DebugMinorSeparator(){ eval printf '%0.s-' "{1..$r_debug_log_datawidth}";}
-StripANSICodes(){ $r_sed_cmd -r 's/\x1b\[[0-9;]*m//g'<<<"${1:-}";}
+StripANSICodes(){ $c_sed -r 's/\x1b\[[0-9;]*m//g'<<<"${1:-}";}
 Capitalise(){ echo "$(Uppercase ${1:0:1})${1:1}";}
-Uppercase(){ $r_tr_cmd 'a-z' 'A-Z'<<<"$1";}
+Uppercase(){ /bin/tr 'a-z' 'A-Z'<<<"$1";}
 ReWriteUIPorts(){ IsVarDefined get_daemon_port_cmd&&return
 DisplayAndCommitProcessWaitToServiceLog 'update QPKG icon with UI ports'
 /sbin/setcfg $r_qpkg_name Web_Port "$ui_port" -f /etc/config/qpkg.conf
@@ -939,7 +923,7 @@ return;fi;if [[ -z $a ]];then DisplayAndCommitWarnToServiceLog 'no response on c
 return 1;else ReWriteUIPorts
 return 0;fi;}
 GetPythonVer(){ local a
-a=$(GetThisBinPath ${1:-python} &>/dev/null &&${1:-python} -V 2>&1|$r_sed_cmd 's|^Python[[:space:]]||;s|\.||g')
+a=$(GetThisBinPath ${1:-python} &>/dev/null &&${1:-python} -V 2>&1|$c_sed 's|^Python[[:space:]]||;s|\.||g')
 [[ -n $a ]]&&echo "${a:0:3}";}
 GetThisBinPath(){ [[ -n ${1:?null} ]]&&command -v "$1" 2>&1;}
 RenameSharedObjectFile(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nofil"||return
@@ -985,19 +969,19 @@ local d
 a=''
 b=''
 c=$'\n'
-d=$($r_curl_cmd --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack"|tr '\0' '\n')
+d=$(/sbin/curl --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack"|tr '\0' '\n')
 while IFS= read -r a;do [[ $a =~ refs/tags/([^^{}]+)$ ]]&&b+="${BASH_REMATCH[1]}$c";done<<<"$d"
-eval "$source_repo_tag_scraper_rules"<<<"$b"|$r_sed_cmd '/^[[:space:]]*$/d'|$r_tail_cmd -n1;}
+eval "$source_repo_tag_scraper_rules"<<<"$b"|$c_sed '/^[[:space:]]*$/d'|/usr/bin/tail -n1;}
 parse_yaml(){ local fs
 local s
 local w
-fs=$(echo @|$r_tr_cmd @ '\034')
+fs=$(echo @|/bin/tr @ '\034')
 s='[[:space:]]*'
 w='[a-zA-Z0-9_]*'
-$r_sed_cmd -ne "s|^\($s\):|\1|" \
+$c_sed -ne "s|^\($s\):|\1|" \
 -e "s|^\($s\)\($w\)$s:$s[\"']\(.*\)[\"']$s\$|\1$fs\2$fs\3|p" \
 -e "s|^\($s\)\($w\)$s:$s\(.*\)$s\$|\1$fs\2$fs\3|p"  $1 |
-$r_awk_cmd -F$fs '{
+$c_awk -F$fs '{
 indent = length($1)/2;
 vname[indent] = $2;
 for (i in vname) {if (i>indent) {delete vname[i]}}
@@ -1008,12 +992,12 @@ GetKeyFromYAML(){ ConfirmIsVarDefined 1 "${1:-}" "$e_noval"||return
 ConfirmIsVarDefined 2 "${2:-}" "$e_nopfi"||return
 [[ -s $2 ]]||return
 set -o pipefail
-parse_yaml "$2"|$r_grep_cmd "${1/:/_}"|$r_cut_cmd -d '"' -f2;}
+parse_yaml "$2"|$c_grep "${1/:/_}"|/bin/cut -d '"' -f2;}
 GetKeyFromTOML(){ ConfirmIsVarDefined 1 "${1:-}" "$e_noval"||return
 ConfirmIsVarDefined 2 "${2:-}" "$e_nopfi"||return
 [[ -s $2 ]]||return
 set -o pipefail
-$r_grep_cmd "^$1 " "$2"|$r_cut_cmd -d '=' -f2|$r_tr_cmd -d ' \"';}
+$c_grep "^$1 " "$2"|/bin/cut -d '=' -f2|/bin/tr -d ' \"';}
 GetKeyFromPyload(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nonam"||return
 ConfirmIsVarDefined 2 "${2:-}" "$e_novar"||return
 ConfirmIsVarDefined 3 "${3:-}" "$e_nopfi"||return
@@ -1042,9 +1026,9 @@ while read -r result_line;do IFS=':' read -r line_num section_raw<<<"$result_lin
 IFS=' ' read -r section_name blank section_description<<<"$section_raw"
 if [[ $section_name = "$1" ]];then (( start_line_num == 0 ))&&start_line_num=$(( line_num + 1 ))
 elif(( start_line_num != 0 ));then end_line_num=$(( line_num - 2 ))
-break;fi;done<<<"$($r_grep_cmd '.*:$' -n "$3")"
+break;fi;done<<<"$($c_grep '.*:$' -n "$3")"
 if(( start_line_num == 0 ));then echo 'section match not found'
-return 1;fi;target_section=$($r_sed_cmd -n "${start_line_num},${end_line_num}p" "$3")
+return 1;fi;target_section=$($c_sed -n "${start_line_num},${end_line_num}p" "$3")
 while read -r section_line;do IFS=':' read -r raw_var_type raw_var_description<<<"$section_line"
 read -r var_type var_name<<<"$raw_var_type"
 [[ $var_name != "$2" ]]&&continue
@@ -1140,13 +1124,13 @@ return 1
 elif(( a == 0 ));then Display 'port 0: not testing for response'
 return 1;fi;DisplayAndCommitProcessWaitToServiceLog "test for port $a response (no-more than $b second$(Pluralise "$b"))"
 while true;do if ! IsDaemonActive;then DisplayAndCommitToServiceLog 'process not active'
-break;fi;$r_curl_cmd --silent --fail --max-time 1 http://localhost:"$a" &>/dev/null
+break;fi;/sbin/curl --silent --fail --max-time 1 http://localhost:"$a" &>/dev/null
 case $? in 0|22|52)
 DisplayAndCommitOutcomeToServiceLog OK
 CommitDoneToServiceLog "responded in $c second$(Pluralise "$c")"
 return 0;;28)
 :;;7)
-$r_sleep_cmd 1;;*):
+$$c_sleep 1;;*):
 esac;(( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitOutcomeToServiceLog failed
@@ -1163,7 +1147,7 @@ return 1
 elif(( a == 0 ));then Display 'port 0: not testing for response'
 return 1;fi;DisplayAndCommitProcessWaitToServiceLog "test for secure port $a response (no-more than $b second$(Pluralise "$b"))"
 while true;do if ! IsDaemonActive;then DisplayAndCommitToServiceLog 'process not active'
-break;fi;$r_curl_cmd --silent --insecure --fail --max-time 1 https://localhost:"$a" &>/dev/null
+break;fi;/sbin/curl --silent --insecure --fail --max-time 1 https://localhost:"$a" &>/dev/null
 case $? in 0|22|52)
 Display OK
 CommitToServiceLog "port responded after $c second$(Pluralise "$c")"
@@ -1171,7 +1155,7 @@ return 0;;35)
 DisplayAndCommitToServiceLog 'TLS inactive'
 break;;28)
 :;;7)
-$r_sleep_cmd 1;;*):
+$$c_sleep 1;;*):
 esac;(( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitToServiceLog failed
@@ -1194,11 +1178,11 @@ IsOsCanSecureDownload(){ SetOsFirmwareVer
 IsSiteUp(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nourl"||return
 local -i n
 local a
-a=$($r_cut_cmd -d'/' -f3<<<"$1"|$r_cut_cmd -d':' -f1)
+a=$(/bin/cut -d'/' -f3<<<"$1"|/bin/cut -d':' -f1)
 ConfirmIsVarDefined a "${a:-}" "$e_nourl"||return
 for(( n = 0;n<20;n++ ));do /bin/ping -c 1 -w 1 "$a"&&return 0
-$r_sleep_cmd 5;done;return 1;} &>/dev/null
-IsHaveSingleQuote(){ $r_grep_cmd "'"<<<"${1:-}";} &>/dev/null
+$$c_sleep 5;done;return 1;} &>/dev/null
+IsHaveSingleQuote(){ $c_grep "'"<<<"${1:-}";} &>/dev/null
 IsGnuLessSupportHeaders(){ local a
 a=$(GetGnuLessVersion)
 IsInteger $a&&(( a>= 685 ));}
@@ -1209,15 +1193,15 @@ local terminal_dimensions
 if [[ -x $qpkg_bin_path/stty ]]&&IsInTerminal;then terminal_dimensions=$($qpkg_bin_path/stty size)
 sess_rows=${terminal_dimensions% *}
 sess_columns=${terminal_dimensions#* };else sess_rows=40
-sess_columns=156;fi;(( $($r_wc_cmd -l<"$1")>= sess_rows||$(StripANSICodes "$(<"$1")"|$r_wc_cmd -L)>sess_columns ));}
+sess_columns=156;fi;(( $($c_wc -l<"$1")>= sess_rows||$(StripANSICodes "$(<"$1")"|$c_wc -L)>sess_columns ));}
 IsInteger(){ [[ -n ${1:-} ]]||return
 ! [[ "$1" =~ [^0-9] ]];}
 IsCheckNetworkBeforeStart(){ [[ $check_network_before_start = true ]];}
 IsInterfaceUp(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nostr"||return
-[[ -n $(/bin/ip a|$r_sed_cmd -rn '/: '"$1"':.*state UP/{N;N;s/.*inet (\S*).*/\1/p}') ]];} &>/dev/null
+[[ -n $(/bin/ip a|$c_sed -rn '/: '"$1"':.*state UP/{N;N;s/.*inet (\S*).*/\1/p}') ]];} &>/dev/null
 IsAnyInterfaceUp(){ local a
 interface_name=null
-for a in $($r_grep_cmd ':' /proc/net/dev|$r_cut_cmd -d':' -f1|$r_tr_cmd -d ' ');do [[ $a != 'lo' ]]||continue
+for a in $($c_grep ':' /proc/net/dev|/bin/cut -d':' -f1|/bin/tr -d ' ');do [[ $a != 'lo' ]]||continue
 [[ ! $a =~ 'docker' ]]||continue
 [[ ! $a =~ 'bond' ]]||continue
 [[ ! $a =~ 'dummy' ]]||continue
@@ -1231,15 +1215,15 @@ IsNtVarDefined(){ ! IsVarDefined ${1:-};}
 IsInTerminal(){ [[ -t 0 ]];}
 IsPortValid(){ [[ -n ${1:-} ]]||return
 IsInteger $1&&(( $1>0&&$1<= 65535 ));}
-GetGnuLessVersion(){ if [[ -x $r_gnu_less_cmd ]];then $r_gnu_less_cmd -V|$r_head_cmd -n1|$r_cut_cmd -d' ' -f2;else printf 0;fi;}
+GetGnuLessVersion(){ if [[ -x $c_less ]];then $c_less -V|/usr/bin/head -n1|/bin/cut -d' ' -f2;else printf 0;fi;}
 RequestLatestReleaseFilename(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nourl"||return
 local -i c
 local a
 local b
 a="$curl_insecure_opt --silent --max-time $get_remote_filename_timeout_seconds --limit-rate 1K --location --dump-header -"
-b=$($r_curl_cmd $a "${1/https/http}"|$r_grep_cmd -v 'Location:'|$r_grep_cmd filename|$r_cut_cmd -d';' -f2|$r_cut_cmd -d'=' -f2|$r_sed_cmd -e 's|\r||g')
-[[ -n ${2:-} &&${2:-} != undefined ]]&&b=$($r_grep_cmd -e "$2"<<<"$b")
-c=$($r_wc_cmd -l<<<"$b")
+b=$(/sbin/curl $a "${1/https/http}"|$c_grep -v 'Location:'|$c_grep filename|/bin/cut -d';' -f2|/bin/cut -d'=' -f2|$c_sed -e 's|\r||g')
+[[ -n ${2:-} &&${2:-} != undefined ]]&&b=$($c_grep -e "$2"<<<"$b")
+c=$($c_wc -l<<<"$b")
 case $c in 0)
 printf '%s' "${FUNCNAME[0]}(): zero filenames matched"
 return 1;;1)
@@ -1264,10 +1248,10 @@ f=''
 regex='[Hh][Rr][Ee][Ff]=["'\'']([^"'\'']+)["'\'']'
 case $source_repo_domain in github.com)
 d=https://$source_repo_domain/$source_repo_owner/$source_repo_project_name/releases/expanded_assets/$tag_name
-b=$($r_curl_cmd $a "$d"|$r_grep_cmd href);;*)d=https://$source_repo_domain/$source_repo_owner/$source_repo_project_name/releases/$tag_name
-b=$($r_curl_cmd $a "$d"|$r_grep_cmd browser_download_url|$r_cut_cmd -d\" -f4)
-esac;if IsVarDefined source_asset_filename_match;then e=$($r_grep_cmd "$source_asset_filename_match"<<<"$b")
-[[ $e =~ $regex ]]&&e=https://${source_repo_domain}${BASH_REMATCH[1]};else e=$b;fi;c=$($r_wc_cmd -l<<<"$e")
+b=$(/sbin/curl $a "$d"|$c_grep href);;*)d=https://$source_repo_domain/$source_repo_owner/$source_repo_project_name/releases/$tag_name
+b=$(/sbin/curl $a "$d"|$c_grep browser_download_url|/bin/cut -d\" -f4)
+esac;if IsVarDefined source_asset_filename_match;then e=$($c_grep "$source_asset_filename_match"<<<"$b")
+[[ $e =~ $regex ]]&&e=https://${source_repo_domain}${BASH_REMATCH[1]};else e=$b;fi;c=$($c_wc -l<<<"$e")
 case $c in 0)
 printf '%s' "${FUNCNAME[0]}(): zero URLs matched"
 return 1;;1)
@@ -1283,7 +1267,7 @@ a=$curl_insecure_opt
 [[ $useropt_debug = false ]]&&a+=' --silent'
 if [[ -s $2 ]];then b='refresh existing asset (only-if-newer)'
 a+=" --time-cond '$2'";else b='download latest remote asset';fi;a+=" --show-error --max-time 300 --location --output '$2'"
-DisplayRunAndLog "$b" "$r_curl_cmd $a '$1'" log:failure-only;}
+DisplayRunAndLog "$b" "/sbin/curl $a '$1'" log:failure-only;}
 ExtractReleasePackage(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
 local tar_opts
 local tar_verbose
@@ -1295,12 +1279,12 @@ unzip_opts=''
 unzip_verbose=''
 if [[ $useropt_debug = true ]];then tar_verbose+='--verbose';fi;if [[ -s $1 ]];then tar_opts="$tar_verbose --extract --gzip --file='$1' --directory='$qpkg_repo_path'"
 unzip_opts="$unzip_verbose -o '$1' -d '$qpkg_repo_path'"
-DisplayRunAndLog 'extract from local asset' "$r_unzip_cmd $unzip_opts 2>/dev/null||$r_tar_cmd $tar_opts" log:failure-only
-if [[ $compare_asset_filename = true &&-n $2 ]];then if [[ ! -s $2 ]];then DisplayRunAndLog 'create local asset name reference' "$r_touch_cmd '$2'" log:failure-only;fi;fi;fi;}
+DisplayRunAndLog 'extract from local asset' "$c_unzip $unzip_opts 2>/dev/null||$c_tar $tar_opts" log:failure-only
+if [[ $compare_asset_filename = true &&-n $2 ]];then if [[ ! -s $2 ]];then DisplayRunAndLog 'create local asset name reference' "/bin/touch '$2'" log:failure-only;fi;fi;fi;}
 MakeExecReleasePackage(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
 if [[ -s $1 ]];then DisplayRunAndLog 'copy asset locally' "/usr/bin/cp -f '$1' '$daemon_exec_pathfile'" log:failure-only
 [[ ! -x $daemon_exec_pathfile ]]&&DisplayRunAndLog 'make local asset executable' "/bin/chmod +x '$daemon_exec_pathfile'" log:failure-only
-if [[ $compare_asset_filename = true &&-n $2 ]];then if [[ ! -s $2 ]];then DisplayRunAndLog 'create local asset name reference' "$r_touch_cmd '$2'" log:failure-only;fi;fi;fi;}
+if [[ $compare_asset_filename = true &&-n $2 ]];then if [[ ! -s $2 ]];then DisplayRunAndLog 'create local asset name reference' "/bin/touch '$2'" log:failure-only;fi;fi;fi;}
 SetServiceAction(){ service_action=${1:-none}
 service_explanation=''
 service_result=in-progress
@@ -1367,7 +1351,7 @@ IsInProgress(){ [[ $service_result = in-progress ]];}
 IsPathEmpty(){ local a
 a=${1:-}
 [[ -n $a &&-d $a ]]||return
-/bin/rmdir "$a" &>/dev/null&&$r_mkdir_cmd "$a";}
+/bin/rmdir "$a" &>/dev/null&&/bin/mkdir "$a";}
 ShowAsNote(){ Display "$(TextBrightYellow note): ${1:-}";}>&2
 ShowAsImportant(){ Display "$(TextBrightYellowBlink note): ${1:-}";}>&2
 ShowAsError(){ Display "$(TextBrightRed derp): ${1:-}";}>&2
@@ -1403,8 +1387,8 @@ starttime=$(ConvertNowToNanoseconds)
 local a
 local msg
 a=DisplayAndCommitToServiceLog
-msg="- source: $($r_basename_cmd "$0"), action: $service_action, time: $(ConvertNowToFullDate), load: $(GetSysLoad1MinAverage)"
-msg="$($r_tr_cmd -s ' '<<<"$msg") "
+msg="- source: $($c_basename "$0"), action: $service_action, time: $(ConvertNowToFullDate), load: $(GetSysLoad1MinAverage)"
+msg="$(/bin/tr -s ' '<<<"$msg") "
 if IsNtStatus&&IsNtLog&&IsNtNone;then IsUnsupported&&a=CommitToServiceLog
 CommitToServiceLog '•'
 $a "$(TextInverse "$msg")"
@@ -1413,8 +1397,8 @@ DisplayAndCommitResultToServiceLog(){ [[ $service_action = undefined ]]&&return
 local a
 local msg
 a=DisplayAndCommitToServiceLog
-msg="= source: $($r_basename_cmd "$0"), action: $service_action, time: $(ConvertNowToFullDate), result: $(Uppercase "$service_result"), elapsed: $(FormatAsDuration "$(CalcMillisecondsDifference "$starttime" "$(ConvertNowToNanoseconds)")"), load: $(GetSysLoad1MinAverage)"
-msg="$($r_tr_cmd -s ' '<<<"$msg") "
+msg="= source: $($c_basename "$0"), action: $service_action, time: $(ConvertNowToFullDate), result: $(Uppercase "$service_result"), elapsed: $(FormatAsDuration "$(CalcMillisecondsDifference "$starttime" "$(ConvertNowToNanoseconds)")"), load: $(GetSysLoad1MinAverage)"
+msg="$(/bin/tr -s ' '<<<"$msg") "
 if IsNtStatus&&IsNtLog&&IsNtNone;then IsUnsupported&&a=CommitToServiceLog
 case $service_result in ok)
 $a "$(TextBlackOnGreen "$msg")";;failed)
@@ -1443,8 +1427,10 @@ Display(){ echo "${1:-}";}
 DisplayWait(){ echo -n "${1:-} ";}
 TextBrightWhite(){ printf '\033[1;97m%s\033[0m' "${1:-}";} 2>/dev/null
 TextBrightRed(){ printf '\033[1;31m%s\033[0m' "${1:-}";} 2>/dev/null
+TextBrightGreen(){ printf '\033[1;32m%s\033[39;22m' "$1";} 2>/dev/null
 TextBrightYellow(){ printf '\033[1;33m%s\033[0m' "${1:-}";} 2>/dev/null
 TextBrightYellowBlink(){ printf '\033[1;5;33m%s\033[0m' "${1:-}";} 2>/dev/null
+TextBrightOrange(){ printf '\033[1;38;5;214m%s\033[39;22m' "$1";} 2>/dev/null
 TextBlackOnGreen(){ printf '\033[30;42m%s\033[0m' "${1:-}";} 2>/dev/null
 TextBlackOnRed(){ printf '\033[30;41m%s\033[0m' "${1:-}";} 2>/dev/null
 TextBlackOnYellow(){ printf '\033[30;43m%s\033[0m' "${1:-}";} 2>/dev/null
@@ -1455,7 +1441,7 @@ CalcMillisecondsDifference(){ echo "$(( ( ${2:-1} - ${1:-0} ) / ( 10 ** 6 ) ))";
 ConvertAsSmartDate(){ [[ -n ${1:-} ]]||return
 local a
 local b
-a=$($r_sed_cmd 's/[^0-9]*//g'<<<"$1")
+a=$($c_sed 's/[^0-9]*//g'<<<"$1")
 b=''
 case ${#a} in 6)
 b=$(/bin/date -d "${a::2}-${a:2:2}-${a:4:2}" "$r_extended_datetime_format");;8)
@@ -1486,7 +1472,7 @@ FormatAsThous(){ local foutput
 local remainder
 local rightside_group
 foutput=''
-remainder=$($r_sed_cmd 's/[^0-9]*//g'<<<"${1:-}")
+remainder=$($c_sed 's/[^0-9]*//g'<<<"${1:-}")
 rightside_group=''
 while(( ${#remainder}>0 ));do rightside_group=${remainder:${#remainder}<3?0:-3}
 if [[ -z $foutput ]];then foutput=$rightside_group;else foutput=$rightside_group,$foutput;fi;if(( ${#rightside_group} == 3 ));then remainder=${remainder%???};else break;fi;done;printf '%s' "$foutput"
@@ -1514,12 +1500,12 @@ StoreAutoUpdateSelection(){ /sbin/setcfg $r_qpkg_name Auto_Update "$(Uppercase "
 DisplayAndCommitInfoToServiceLog "application auto-update: $1";}
 GetActiveGitTag(){ [[ -n $1 ]]||return
 local a
-a=$($r_git_cmd -C "$1" tag)
+a=$($c_git -C "$1" tag)
 [[ -n $a ]]||a=none
 printf '%s' "$a";} 2>/dev/null
 GetActiveGitBranch(){ [[ -n $1 ]]||return
 local a
-a=$($r_git_cmd -C "$1" branch|$r_grep_cmd '^\*'|$r_sed_cmd 's|^\*[[:space:]]||')
+a=$($c_git -C "$1" branch|$c_grep '^\*'|$c_sed 's|^\*[[:space:]]||')
 [[ -n $a &&$a != '(no branch)' ]]||a=none
 printf '%s' "$a";} 2>/dev/null
 IsSU(){ if(( EUID != 0 ));then if [[ -x /usr/bin/sudo ]];then ShowAsError 'this utility must be run with superuser privileges. Try again as:'
@@ -1539,10 +1525,10 @@ d=$(( 10#${1:-1} ))
 (( 10#$c>10 ))&&d=$(( ( c * d ) / 10 ))
 (( 10#$d>1800 ))&&d=1800
 printf '%s' "$d";}
-GetSysLoad1MinAverage(){ /usr/bin/uptime|$r_sed_cmd 's/.*load average:[[:space:]]//'|$r_awk_cmd -F',[[:space:]]' '{print $1}';}
+GetSysLoad1MinAverage(){ /usr/bin/uptime|$c_sed 's/.*load average:[[:space:]]//'|$c_awk -F',[[:space:]]' '{print $1}';}
 GetCPUCores(){ local a
-a=$($r_grep_cmd -c '^processor' /proc/cpuinfo)
-(( a == 0 ))&&a=$($r_grep_cmd -c '^Processor' /proc/cpuinfo)
+a=$($c_grep -c '^processor' /proc/cpuinfo)
+(( a == 0 ))&&a=$($c_grep -c '^Processor' /proc/cpuinfo)
 printf '%s' "$a";}
 AddToQpkgPostInstallDeps(){ [[ -n ${1:-} &&-n ${2:-} ]]||return
 RemoveFromQpkgPostInstallDeps "$1" "$2"
@@ -1552,19 +1538,19 @@ CleanDependencyField "$(/sbin/getcfg $1 Dependency -f /etc/config/qpkg.conf)";}
 RemoveFromQpkgPostInstallDeps(){ [[ -n ${1:-} &&-n ${2:-} ]]||return
 local re
 re=\\b${2}\\b
-SetQpkgPostInstallDeps "$1" "$($r_sed_cmd "s|${re}||g"<<<"$(GetQpkgPostInstallDeps "$1")")";}
+SetQpkgPostInstallDeps "$1" "$($c_sed "s|${re}||g"<<<"$(GetQpkgPostInstallDeps "$1")")";}
 SetQpkgPostInstallDeps(){ [[ -n ${1:-} ]]||return
 local a
 a=$(CleanDependencyField "${2:-}")
 if [[ -n $a ]];then /sbin/setcfg "$1" Dependency "$a" -f /etc/config/qpkg.conf;else /sbin/setcfg -e "$1" Dependency -f /etc/config/qpkg.conf;fi;}
 CleanDependencyField(){ [[ -n ${1:-} ]]||return
 local a
-a=$($r_tr_cmd -s ':'<<<"$1")
+a=$(/bin/tr -s ':'<<<"$1")
 [[ -n $a &&${a:0:1} = ':' ]]&&a=${a#?}
 [[ -n $a &&${a: -1:1} = ':' ]]&&a=${a%?}
 printf '%s' "$a";}
 Lowercase(){ [[ -n ${1:-} ]]||return
-$r_tr_cmd 'A-Z' 'a-z'<<<"$1";}
+/bin/tr 'A-Z' 'a-z'<<<"$1";}
 SetTraps(){ trap CaughtSIGHUP SIGHUP
 trap CaughtSIGINT SIGINT
 trap CaughtEXIT EXIT;}

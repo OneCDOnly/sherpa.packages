@@ -245,10 +245,10 @@ InitService()
 				# source_repo_tag_scraper_rules=undefined
 
 			# Example:
-				# source_repo_tag_scraper_rules="$r_sort_cmd -t'.' -k1,1 -k2,2n"
+				# source_repo_tag_scraper_rules="$c_sort -t'.' -k1,1 -k2,2n"
 
 			# Custom:
-				source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" | $r_sort_cmd -t"." -k1,1 -k2,2n'
+				source_repo_tag_scraper_rules='$c_grep -Fvie "-rc" -e "-beta" | $c_sort -t"." -k1,1 -k2,2n'
 
 		# > The arch to match when looking for a downloadable package asset.
 
@@ -681,7 +681,7 @@ InitService()
 				# get_ui_listening_address_cmd=undefined
 
 			# Custom:
-# 				get_ui_listening_address_cmd='$r_tmq_cmd $qpkg_config_pathfile ".host"'
+# 				get_ui_listening_address_cmd='$c_tmq $qpkg_config_pathfile ".host"'
 				get_ui_listening_address_cmd="GetKeyFromTOML host $qpkg_config_pathfile"
 
 		# > Command to return UI port.
@@ -690,7 +690,7 @@ InitService()
 				# get_ui_port_cmd=undefined
 
 			# Custom:
-# 				get_ui_port_cmd='$r_tmq_cmd $qpkg_config_pathfile ".port"'
+# 				get_ui_port_cmd='$c_tmq $qpkg_config_pathfile ".port"'
 				get_ui_port_cmd="GetKeyFromTOML port $qpkg_config_pathfile"
 
 		# > Command to return UI HTTPS port.

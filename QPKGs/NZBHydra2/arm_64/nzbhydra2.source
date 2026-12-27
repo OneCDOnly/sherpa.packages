@@ -245,10 +245,10 @@ InitService()
 				# source_repo_tag_scraper_rules=undefined
 
 			# Example:
-				# source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
+				# source_repo_tag_scraper_rules='$c_sort -t"." -k1,1 -k2,2n'
 
 			# Custom:
-				source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "rc" -e "dev" -e "-beta" -e "-alpha" | $r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
+				source_repo_tag_scraper_rules='$c_grep -Fvie "rc" -e "dev" -e "-beta" -e "-alpha" | $c_sort -t"." -k1,1 -k2,2n -k3,3n'
 
 		# > The arch to match when looking for a downloadable package asset.
 
@@ -681,7 +681,7 @@ InitService()
 				# get_ui_listening_address_cmd=undefined
 
 			# Custom:
-				get_ui_listening_address_cmd='$r_yq_cmd ".main.host" $qpkg_config_pathfile'
+				get_ui_listening_address_cmd='$c_yq ".main.host" $qpkg_config_pathfile'
 
 		# > Command to return UI port.
 
@@ -689,7 +689,7 @@ InitService()
 				# get_ui_port_cmd=undefined
 
 			# Custom:
-				get_ui_port_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
+				get_ui_port_cmd='$c_yq ".main.port" $qpkg_config_pathfile'
 
 		# > Command to return UI HTTPS port.
 
@@ -697,7 +697,7 @@ InitService()
 				# get_ui_port_secure_cmd=undefined
 
 			# Custom:
-				get_ui_port_secure_cmd='$r_yq_cmd ".main.port" $qpkg_config_pathfile'
+				get_ui_port_secure_cmd='$c_yq ".main.port" $qpkg_config_pathfile'
 
 		# > Command to return whether HTTPS is enabled.
 
@@ -705,7 +705,7 @@ InitService()
 				# get_ui_port_secure_enabled_test_cmd=undefined
 
 			# Custom:
-				get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".main.ssl" $qpkg_config_pathfile) = true ]]'
+				get_ui_port_secure_enabled_test_cmd='[[ $($c_yq ".main.ssl" $qpkg_config_pathfile) = true ]]'
 
 	}
 

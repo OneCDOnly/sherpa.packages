@@ -46,7 +46,7 @@ check_port_name=UI
 source_repo_domain=github.com
 source_repo_owner=slskd
 source_repo_project_name=slskd
-source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
+source_repo_tag_scraper_rules='$c_sort -t"." -k1,1 -k2,2n'
 source_url_arch=x64
 start_retries=3
 qpkg_bin_path=$r_qpkg_path/bin
@@ -62,15 +62,15 @@ export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 export TMPDIR=$qpkg_temp_path
 source_asset_filename_match=linux-${source_url_arch}.zip
 daemon_launch_cmd="$daemon_exec_pathfile --no-version-check --no-color --config=$qpkg_config_pathfile"
-get_ui_listening_address_cmd='$r_yq_cmd ".web.ip_address" $qpkg_config_pathfile'
-get_ui_port_cmd='$r_yq_cmd ".web.port" $qpkg_config_pathfile'
-get_ui_port_secure_cmd='$r_yq_cmd ".web.https.port" $qpkg_config_pathfile'
-get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".web.https.disabled" $qpkg_config_pathfile) = false ]]';}
+get_ui_listening_address_cmd='$c_yq ".web.ip_address" $qpkg_config_pathfile'
+get_ui_port_cmd='$c_yq ".web.port" $qpkg_config_pathfile'
+get_ui_port_secure_cmd='$c_yq ".web.https.port" $qpkg_config_pathfile'
+get_ui_port_secure_enabled_test_cmd='[[ $($c_yq ".web.https.disabled" $qpkg_config_pathfile) = false ]]';}
 GenerateUserPassCustom(){ [[ -e $qpkg_config_pathfile ]]||return
-[[ -x $r_yq_cmd ]]||return
+[[ -x $c_yq ]]||return
 [[ -x /usr/bin/openssl ]]||return
-$r_yq_cmd -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"
-$r_yq_cmd -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile";}
+$c_yq -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"
+$c_yq -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile";}
 library_path=$(/usr/bin/readlink "$0" 2>/dev/null)
 [[ -z $library_path ]]&&library_path=$0
 library_path=$(/usr/bin/dirname "$library_path")

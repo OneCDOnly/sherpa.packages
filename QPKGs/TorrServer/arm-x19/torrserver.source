@@ -248,7 +248,7 @@ InitService()
 				# source_repo_tag_scraper_rules='sort -t"." -k1,1 -k2,2n'
 
 			# Custom:
-				source_repo_tag_scraper_rules='$r_grep_cmd -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo" -e ".ne" | $r_sort_cmd -t"." -k1,1 -k2,2n -k3,3n'
+				source_repo_tag_scraper_rules='$c_grep -Fvie "-rc" -e "-beta" -e "-preview" -e "Silo" -e ".ne" | $c_sort -t"." -k1,1 -k2,2n -k3,3n'
 
 		# > The arch to match when looking for a downloadable package asset.
 
@@ -683,7 +683,7 @@ InitService()
 
 			# Custom:
 				get_ui_listening_address_cmd='echo $ui_listening_address'
-#				get_ui_listening_address_cmd='$r_yq_cmd ".server.host" $qpkg_config_pathfile'
+#				get_ui_listening_address_cmd='$c_yq ".server.host" $qpkg_config_pathfile'
 
 		# > Command to return UI port.
 
@@ -692,7 +692,7 @@ InitService()
 
 			# Custom
 				get_ui_port_cmd="echo $ui_port"
-#				get_ui_port_cmd='$r_yq_cmd ".server.port" $qpkg_config_pathfile'
+#				get_ui_port_cmd='$c_yq ".server.port" $qpkg_config_pathfile'
 
 		# > Command to return UI HTTPS port.
 

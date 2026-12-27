@@ -245,7 +245,7 @@ InitService()
 				# source_repo_tag_scraper_rules=undefined
 
 			# Example:
-				source_repo_tag_scraper_rules='$r_sort_cmd -t"." -k1,1 -k2,2n'
+				source_repo_tag_scraper_rules='$c_sort -t"." -k1,1 -k2,2n'
 
 			# Custom:
 				# source_repo_tag_scraper_rules=
@@ -681,7 +681,7 @@ InitService()
 				# get_ui_listening_address_cmd=undefined
 
 			# Custom:
-				get_ui_listening_address_cmd='$r_yq_cmd ".web.ip_address" $qpkg_config_pathfile'
+				get_ui_listening_address_cmd='$c_yq ".web.ip_address" $qpkg_config_pathfile'
 
 		# > Command to return UI port.
 
@@ -689,7 +689,7 @@ InitService()
 				# get_ui_port_cmd=undefined
 
 			# Custom:
-				get_ui_port_cmd='$r_yq_cmd ".web.port" $qpkg_config_pathfile'
+				get_ui_port_cmd='$c_yq ".web.port" $qpkg_config_pathfile'
 
 		# > Command to return UI HTTPS port.
 
@@ -697,7 +697,7 @@ InitService()
 				# get_ui_port_secure_cmd=undefined
 
 			# Custom:
-				get_ui_port_secure_cmd='$r_yq_cmd ".web.https.port" $qpkg_config_pathfile'
+				get_ui_port_secure_cmd='$c_yq ".web.https.port" $qpkg_config_pathfile'
 
 		# > Command to return whether HTTPS is enabled.
 
@@ -705,7 +705,7 @@ InitService()
 				# get_ui_port_secure_enabled_test_cmd=undefined
 
 			# Custom:
-				get_ui_port_secure_enabled_test_cmd='[[ $($r_yq_cmd ".web.https.disabled" $qpkg_config_pathfile) = false ]]'
+				get_ui_port_secure_enabled_test_cmd='[[ $($c_yq ".web.https.disabled" $qpkg_config_pathfile) = false ]]'
 
 	}
 
@@ -713,11 +713,11 @@ GenerateUserPassCustom()
 	{
 
 	[[ -e $qpkg_config_pathfile ]] || return
-	[[ -x $r_yq_cmd ]] || return
+	[[ -x $c_yq ]] || return
 	[[ -x /usr/bin/openssl ]] || return
 
-	$r_yq_cmd -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"		# 8 double-byte hex characters (16 bytes)
-	$r_yq_cmd -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"		# 8 double-byte hex characters (16 bytes)
+	$c_yq -i ".soulseek.username = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"		# 8 double-byte hex characters (16 bytes)
+	$c_yq -i ".soulseek.password = \"$(/usr/bin/openssl rand -hex 8)\"" "$qpkg_config_pathfile"		# 8 double-byte hex characters (16 bytes)
 
 	}
 

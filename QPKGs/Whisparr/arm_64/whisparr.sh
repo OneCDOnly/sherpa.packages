@@ -44,7 +44,7 @@ check_port_name=UI
 source_repo_domain=github.com
 source_repo_owner=Whisparr
 source_repo_project_name=Whisparr
-if(( 10#$r_nas_firmware_ver<10#$(ConvertFirmwareVersionStringToNumber 6.0.0) ));then source_repo_tag=v2.2.0-release.231;fi;source_repo_tag_scraper_rules='$r_grep_cmd -v develop|$r_grep_cmd release|$r_sort_cmd -t"." -k1,1 -k2,2n'
+if(( 10#$r_nas_firmware_ver<10#$(ConvertFirmwareVersionStringToNumber 6.0.0) ));then source_repo_tag=v2.2.0-release.231;fi;source_repo_tag_scraper_rules='$c_grep -v develop|$c_grep release|$c_sort -t"." -k1,1 -k2,2n'
 if(( 10#$r_nas_firmware_ver<10#$(ConvertFirmwareVersionStringToNumber 6.0.0) ));then source_repo_tag_scraper_rules=undefined;fi;source_url_arch=arm64
 start_retries=3
 ui_listening_address=0.0.0.0
