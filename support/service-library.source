@@ -1438,7 +1438,7 @@ StopDaemon()
 
 	while true; do
 		while [[ -d /proc/$d ]]; do
-			$$c_sleep 1
+			$c_sleep 1
 			(( c++ ))
 			DisplayWait "$c,"
 
@@ -1703,7 +1703,7 @@ ShowHelp()
 	DisplayAsHelp 'v, V, version' 'display the package version numbers'
 	Display
 	Display '[OPTION] may be one of the following:'
-	DisplayAsHelp 'd, D, debug, verbose' 'execute the specified [ACTION] in debug mode'
+	DisplayAsHelp 'd, D, debug, verbose' 'execute [ACTION] in debug mode'
 	Display
 
 	}
@@ -2189,11 +2189,11 @@ CloneGitRepo()
 
 #	if [[ -d $qpkg_repo_path/.git ]]; then
 #		if [[ $source_repo_branch != "$active_tag" ]]; then
-#			DisplayAndCommitInfoToServiceLog "new git tag specified: $source_repo_branch"
+#			DisplayAndCommitInfoToServiceLog "new git tag: $source_repo_branch"
 #			branch_switch=true
 #
 #			if [[ $source_repo_branch != "$active_branch" ]]; then
-#				DisplayAndCommitInfoToServiceLog "new git branch specified: $source_repo_branch"
+#				DisplayAndCommitInfoToServiceLog "new git branch: $source_repo_branch"
 #			fi
 #		fi
 #	fi
@@ -2246,10 +2246,10 @@ ShowRepoStates()
 	{
 
 	if IsVarDefined source_repo_tag; then
-		DisplayAndCommitInfoToServiceLog "local repository will remain at specified git tag: $source_repo_tag"
+		DisplayAndCommitInfoToServiceLog "local repository will remain at this git tag: $source_repo_tag"
 		DisplayAndCommitInfoToServiceLog "active git tag: $(GetActiveGitTag "$qpkg_repo_path")"
 	elif IsVarDefined source_repo_branch; then
-		DisplayAndCommitInfoToServiceLog "local repository will follow specified git branch: $source_repo_branch"
+		DisplayAndCommitInfoToServiceLog "local repository will follow this git branch: $source_repo_branch"
 		DisplayAndCommitInfoToServiceLog "active git branch: $(GetActiveGitBranch "$qpkg_repo_path")"
 	fi
 
@@ -2482,7 +2482,7 @@ PauseForStartPid()
 
 	if [[ $daemon_pidfile_is_managed_by_app = true ]]; then
 		if WatchForFileToAppear "$daemon_pid_pathfile" "$(CalcAdaptiveSeconds "$watch_pidfile_start_seconds")"; then
-			$$c_sleep 1		# Wait one more second to allow file to have PID written into it.
+			$c_sleep 1		# Wait one more second to allow file to have PID written into it.
 		fi
 	fi
 
@@ -2490,7 +2490,7 @@ PauseForStartPid()
 		DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still alive"
 
 		for (( i = 1; i <= a; i++ )); do
-			$$c_sleep 1
+			$c_sleep 1
 			DisplayWait "$i,"
 		done
 
@@ -2517,7 +2517,7 @@ PauseForKillPid()
 		DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still dead"
 
 		for (( i = 1; i <= a; i++ )); do
-			$$c_sleep 1
+			$c_sleep 1
 			DisplayWait "$i,"
 		done
 
@@ -2546,7 +2546,7 @@ PauseForScreenLogFailedLaunch()
 	DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") for screen log to be updated"
 
 	for (( i = 1; i <= a; i++ )); do
-		$$c_sleep 1
+		$c_sleep 1
 		DisplayWait "$i,"
 	done
 
@@ -2576,7 +2576,7 @@ WatchForAnyInterfaceUp()
 
 		(
 			for (( i = 1; i <= a; i++ )); do
-				$$c_sleep 1
+				$c_sleep 1
 				DisplayWait "$i,"
 
 				if IsAnyInterfaceUp; then
@@ -2626,7 +2626,7 @@ WatchForDaemonProcStart()
 
 		(
 			for (( i = 1; i <= a; i++ )); do
-				$$c_sleep 1
+				$c_sleep 1
 				DisplayWait "$i,"
 
 				if IsDaemonInScreen && IsNtScreenActive; then
@@ -2693,7 +2693,7 @@ WatchForFileToAppear()
 
 		(
 			for (( i = 1; i <= a; i++ )); do
-				$$c_sleep 1
+				$c_sleep 1
 				DisplayWait "$i,"
 
 				if [[ -e $1 ]]; then
@@ -3673,6 +3673,7 @@ RequestLatestRemoteTag()
 	# Return the latest remote tag. Should work on any remote git repository.
 
 	# Inputs: (global)
+	#	$curl_insecure_opt
 	#	$qpkg_bin_path
 	#	$source_repo_domain
 	#	$source_repo_owner
@@ -3692,7 +3693,7 @@ RequestLatestRemoteTag()
 	b=''
 	c=$'\n'
 #	d=$(curl -fsSL "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack" | tr '\0' '\n')
-	d=$(/sbin/curl --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack" | tr '\0' '\n')
+	d=$(/sbin/curl $curl_insecure_opt --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack" | tr '\0' '\n')
 
 	while IFS= read -r a; do
 		[[ $a =~ refs/tags/([^^{}]+)$ ]] && b+="${BASH_REMATCH[1]}$c"
@@ -4593,7 +4594,7 @@ IsPortResponds()
 				:				# do nothing
 				;;
 			7)			# This code is returned immediately,
-				$$c_sleep 1	# ... so let's wait here a bit.
+				$c_sleep 1	# ... so let's wait here a bit.
 				;;
 			*)
 				:				# do nothing
@@ -4672,7 +4673,7 @@ IsPortSecureResponds()
 				:			# do nothing
 				;;
 			7)			# This code is returned immediately,
-				$$c_sleep 1		# ... so let's wait here a bit.
+				$c_sleep 1		# ... so let's wait here a bit.
 				;;
 			*)
 				:			# do nothing
@@ -4882,7 +4883,7 @@ IsSiteUp()
 
 	for (( n = 0; n < 20; n++ )); do
 		/bin/ping -c 1 -w 1 "$a" && return 0
-		$$c_sleep 5
+		$c_sleep 5
 	done
 
 	return 1
@@ -6494,9 +6495,9 @@ IsFuncExist()
 ShowUnsupportedAction()
 	{
 
-	ShowAsError "specified action '$1' is unsupported by this service-script."
+	ShowAsError "action '$1' is unsupported by this service-script."
 	SetError
-	CommitInfoToServiceLog "specified action '$1' is unsupported."
+	CommitInfoToServiceLog "action '$1' is unsupported."
 	Display
 	ShowHelp
 
