@@ -10,9 +10,10 @@ source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
 declare rebuild_functions=false
 declare rebuilt_functions=false
+
 declare a=$qpkgs_support_path/$service_library_source_file
 declare b=$qpkgs_support_path/$service_library_file
-	declare c=$b
+declare c=$b
 
 if [[ -e $c ]]; then
 	if [[ -n $(find -L "$a" -newer "$c") ]]; then
@@ -50,9 +51,9 @@ for d in "$qpkgs_path"/*; do
 	config_pathfile=$d/qpkg.cfg
 	rebuild_package=false
 
-# 	[[ $(basename "$d") = sherpa && ${1:-} = sherpa ]] && rebuild_package=true
+	[[ $(basename "$d") = sherpa && ${1:-} = sherpa ]] && rebuild_package=true
 
-	if [[ $rebuilt_functions = true ]]; then		# only need to rebuild QPKGs using the service functions library.
+	if [[ $rebuilt_functions = true ]]; then		# Only rebuild QPKGs that make use-of the service functions library.
 		if [[ -n $(find -L "$d" -type f -iname "$service_library_file") ]]; then
 			echo "service library: link found, and functions have been updated, so must rebuild this QPKG"
 			rebuild_package=true
@@ -104,8 +105,8 @@ for d in "$qpkgs_path"/*; do
 		continue
 	fi
 
-	loader_script_file=$(. $config_pathfile; echo "$QPKG_LOADER_PROGRAM")
-	service_script_file=$(. $config_pathfile; echo "$QPKG_SERVICE_PROGRAM")
+	loader_script_file=$(source $config_pathfile; echo "$QPKG_LOADER_PROGRAM")
+	service_script_file=$(source $config_pathfile; echo "$QPKG_SERVICE_PROGRAM")
 
 	if [[ -z $service_script_file ]]; then
 		echo "service-script file: unspecified"
@@ -113,7 +114,7 @@ for d in "$qpkgs_path"/*; do
 		continue
 	fi
 
-	for test_path in shared arm_64 arm-x19 arm-x31 arm-x41 x86_64 x86; do
+	for test_path in shared arm_64 arm-x19 arm-x31 arm-x41 x86_64 x86 x86_ce53xx; do
 		source=$d/$test_path/${service_script_file%.*}.source
 		target=$d/$test_path/$service_script_file
 
