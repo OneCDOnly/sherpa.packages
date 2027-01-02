@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -o nounset -o pipefail
+set -o nounset
 
 source $HOME/scripts/nas/sherpa/support/environment.sourced || exit
 
