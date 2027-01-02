@@ -206,7 +206,7 @@ GetOsFirmwareVersion()
 	{
 
 	# Outputs: (local)
-	#	stdout = text string.
+	#	stdout = string.
 	#	$? = 0 if found, 250 if not.
 
 	/sbin/getcfg System Version -d undefined -f /etc/config/uLinux.conf
@@ -216,23 +216,25 @@ GetOsFirmwareVersion()
 GetOsFirmwareBuild()
 	{
 
+	# Returns an evaluable integer, with leading zeros.
+
 	# Outputs: (local)
-	#	stdout = text string.
+	#	stdout = 4 char string.
 	#	$? = 0 if found, 250 if not.
 
-	/sbin/getcfg System Number -d undefined -f /etc/config/uLinux.conf
+	printf '%04d' "$(( 10#$(/sbin/getcfg System Number -d 0 -f /etc/config/uLinux.conf) ))"
 
 	}
 
 GetOsFirmwareVer()
 	{
 
-	# Returns an evaluable integer-only.
+	# Returns an evaluable integer, with leading zeros.
 
 	# Outputs: (local)
-	#	stdout = integer.
+	#	stdout = 10 char string, with build number.
 
-	ConvertFirmwareVersionStringToNumber "$(GetOsFirmwareVersion).$(GetOsFirmwareBuild)"
+	printf '%010d' "$(( 10#$(ConvertFirmwareVersionStringToNumber "$(GetOsFirmwareVersion).$(GetOsFirmwareBuild)") ))"
 
 	}
 
@@ -344,7 +346,11 @@ SetNasArch()
 	# Outputs: (global)
 	#	$r_nas_arch
 
-	[[ ${r_nas_arch:-unset} = unset ]] && readonly r_nas_arch=$(GetNasArch)
+	if [[ ${r_nas_arch:-unset} = unset ]]; then
+		r_nas_arch=$(GetNasArch)
+
+		readonly r_nas_arch
+	fi
 
 	}
 
@@ -354,7 +360,11 @@ SetQpkgArch()
 	# Outputs: (global)
 	#	$r_nas_qpkg_arch
 
-	[[ ${r_nas_qpkg_arch:-unset} = unset ]] && readonly r_nas_qpkg_arch=$(GetQpkgArch)
+	if [[ ${r_nas_qpkg_arch:-unset} = unset ]]; then
+		r_nas_qpkg_arch=$(GetQpkgArch)
+
+		readonly r_nas_qpkg_arch
+	fi
 
 	}
 
@@ -364,7 +374,11 @@ SetOsFirmwareVersion()
 	# Outputs: (global)
 	#	$r_nas_firmware_version
 
-	[[ ${r_nas_firmware_version:-unset} = unset ]] && readonly r_nas_firmware_version=$(GetOsFirmwareVersion).$(GetOsFirmwareBuild)
+	if [[ ${r_nas_firmware_version:-unset} = unset ]]; then
+		r_nas_firmware_version=$(GetOsFirmwareVersion).$(GetOsFirmwareBuild)
+
+		readonly r_nas_firmware_version
+	fi
 
 	}
 
@@ -376,7 +390,11 @@ SetOsFirmwareVer()
 	# Outputs: (global)
 	#	$r_nas_firmware_ver
 
-	[[ ${r_nas_firmware_ver:-unset} = unset ]] && readonly r_nas_firmware_ver=$(GetOsFirmwareVer)
+	if [[ ${r_nas_firmware_ver:-unset} = unset ]]; then
+		r_nas_firmware_ver=$(GetOsFirmwareVer)
+
+		readonly r_nas_firmware_ver
+	fi
 
 	}
 
@@ -386,7 +404,11 @@ SetHardwarePlatform()
 	# Outputs: (global)
 	#	$r_nas_platform
 
-	[[ ${r_nas_platform:-unset} = unset ]] && readonly r_nas_platform=$(GetHardwarePlatform)
+	if [[ ${r_nas_platform:-unset} = unset ]]; then
+		r_nas_platform=$(GetHardwarePlatform)
+
+		readonly r_nas_platform
+	fi
 
 	}
 
