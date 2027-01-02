@@ -3,7 +3,7 @@
 #* Please don't edit this file directly, it was built and/or modified programmatically with the 'build-qpkgs.sh' script. (source: 'service-library.source')
 #*
 #* service.lib
-#*	  Copyright (C) 2017-2026 OneCD.
+#*	  Copyright (C) 2017-2027 OneCD.
 #*
 #* Contact:
 #*	  one.cd.only@gmail.com
@@ -39,7 +39,7 @@ set -o nounset
 shopt -s extglob
 [[ $- != *m* ]]||set +m
 [[ -L /dev/fd ]]||/bin/ln -fns /proc/self/fd /dev/fd
-readonly r_service_library_version=261227
+readonly r_service_library_version=270102
 InitLibrary(){ [[ $(/usr/bin/basename "${BASH_SOURCE[0]}") = 'service-library.source' ]]&&ShowAsNote 'using source library'
 IsQNAP||exit
 service_action=undefined
@@ -259,7 +259,7 @@ cmds=()
 path=''
 paths=()
 target=''
-cmds=(7z awk basename curl date dd df dirname du find free grep jq ldd less md5sum more nice ping ps readlink renice screen sed sha1sum sleep sort stat tar tee timeout tmq uname unzip wc yq)
+cmds=(7z awk basename curl date dd df dirname du find free grep jq ldd less md5sum more nice ping ps readlink renice screen sed sha1sum sleep sort stat stty tar tee timeout tmq uname unzip wc yq)
 paths=($r_qpkg_path/bin /opt/bin /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin)
 for cmd in "${cmds[@]}";do cmdname=c_${cmd}
 printf -v "$cmdname" '%s' undefined
@@ -382,7 +382,7 @@ d=0
 (( d>1 ))||return
 DisplayAndCommitProcessWaitToServiceLog "$a PID $d with SIGTERM (no-more than $b second$(Pluralise "$b"))"
 kill "$d"
-while true;do while [[ -d /proc/$d ]];do $$c_sleep 1
+while true;do while [[ -d /proc/$d ]];do $c_sleep 1
 (( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitOutcomeToServiceLog failed
@@ -471,7 +471,7 @@ IsSupportBackup&&DisplayAsHelp restore 'restore a previously saved configuration
 DisplayAsHelp 's, status' "check if $(FormatAsPackageName $r_qpkg_name) application is active. Returns \$? = 0 if active, 1 if not"
 IsSourcedOnline&&DisplayAsHelp update "update existing $(FormatAsPackageName $r_qpkg_name) files from source"
 DisplayAsHelp 'v, V, version' 'display the package version numbers';Display;Display '[OPTION] may be one of the following:'
-DisplayAsHelp 'd, D, debug, verbose' 'execute the specified [ACTION] in debug mode'
+DisplayAsHelp 'd, D, debug, verbose' 'execute [ACTION] in debug mode'
 Display;}
 InstallVirtualPythonPackages(){ IsVirtualPythonEnv||return 0
 IsNtUpdate&&IsNtAutoUpdate&&[[ $new_env = false ]]&&return 0
@@ -522,7 +522,7 @@ DisplayRunAndLog "exclude problematic PyPI modules from '$a'" "$cmd" log:failure
 if(( $?>0 ))&&[[ $silence_pypi_errors = false ]];then CommitWarnToServiceLog 'PyPI module installation failed';fi;no_pips_installed=false;fi;done;if [[ -n $renamed_modules_pathfile &&-s $renamed_modules_pathfile ]];then for a in $(StripComments "$(<"$renamed_modules_pathfile")");do RenameSharedObjectFile "$a";done;fi
 if IsSupportGetApplVersion;then ConfirmIsVarDefined venv_python_pathfile "${venv_python_pathfile:-}" "$e_nopfi"||return
 GetApplVersion
-if [[ -x $qpkg_bin_path/find &&$new_env = false &&-s $r_appl_version_store_pathfile &&$(<"$r_appl_version_store_pathfile") != "$appl_version" ]];then DisplayRunAndLog 'clean Python bytecode files' "$qpkg_bin_path/find '$qpkg_repo_path' -type d -name '__pycache__' -print0|/usr/bin/xargs -I {} -0 /bin/rm -rf '{}'
+if [[ -x $c_find &&$new_env = false &&-s $r_appl_version_store_pathfile &&$(<"$r_appl_version_store_pathfile") != "$appl_version" ]];then DisplayRunAndLog 'clean Python bytecode files' "$c_find '$qpkg_repo_path' -type d -name '__pycache__' -print0|/usr/bin/xargs -I {} -0 /bin/rm -rf '{}'
 " log:failure-only;fi;if [[ ! -s $r_appl_version_store_pathfile ||$(<"$r_appl_version_store_pathfile") != "$appl_version" ]];then DisplayRunAndLog 'generate language translations' "cd '$qpkg_repo_path';$venv_python_pathfile '$qpkg_repo_path'/tools/make_mo.py" log:failure-only;fi;SaveApplVersion;fi;return 0;}
 StripComments(){ [[ -n $1 ]]||return
 local a
@@ -615,9 +615,9 @@ active_branch=$(GetActiveGitBranch "$qpkg_repo_path")
 ShowRepoStates
 if ( IsNtVarDefined active_tag||[[ $active_tag = none ]] )&&( IsNtVarDefined active_branch||[[ $active_branch = none ]] );then DisplayAndCommitErrorToAllLogs 'no active git tag or branch found'
 SetError;return;fi;return 0;}
-ShowRepoStates(){ if IsVarDefined source_repo_tag;then DisplayAndCommitInfoToServiceLog "local repository will remain at specified git tag: $source_repo_tag"
+ShowRepoStates(){ if IsVarDefined source_repo_tag;then DisplayAndCommitInfoToServiceLog "local repository will remain at this git tag: $source_repo_tag"
 DisplayAndCommitInfoToServiceLog "active git tag: $(GetActiveGitTag "$qpkg_repo_path")"
-elif IsVarDefined source_repo_branch;then DisplayAndCommitInfoToServiceLog "local repository will follow specified git branch: $source_repo_branch"
+elif IsVarDefined source_repo_branch;then DisplayAndCommitInfoToServiceLog "local repository will follow this git branch: $source_repo_branch"
 DisplayAndCommitInfoToServiceLog "active git branch: $(GetActiveGitBranch "$qpkg_repo_path")";fi;}
 CleanLocalRepo(){ if [[ -z $r_qpkg_path ||-z $r_qpkg_name ]]||IsNtSourcedOnline;then SetError;return;fi;(IsSourceGit||IsSourceReleasePackage)&&DisplayRunAndLog 'clean local repository' "/bin/rm -rf '$qpkg_repo_path'" log:failure-only
 IsVarDefined qpkg_venv_path&&[[ -d $qpkg_venv_path ]]&&DisplayRunAndLog 'clean virtual Python environment' "/bin/rm -rf '$qpkg_venv_path'" log:failure-only
@@ -628,7 +628,8 @@ IsVarDefined qpkg_temp_path&&[[ -d $qpkg_temp_path ]]&&DisplayRunAndLog 'clean t
 MakePaths;}
 WatchForGit(){ if IsNtQpkgInstalled Entware;then DisplayAndCommitErrorToAllLogs "'git' unavailable: Entware is not installed"
 SetError;return;fi;if IsNtQpkgEnabled Entware;then DisplayAndCommitErrorToAllLogs "'git' unavailable: Entware is not enabled"
-SetError;return;fi;if WatchForFileToAppear "$c_git" 300;then if IsVarDefined qpkg_bin_path;then export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||"<<<"$PATH");else export PATH=$r_opkg_path:$($c_sed "s|$r_opkg_path||"<<<"$PATH");fi;return;fi;SetError;return;}
+SetError;return;fi;if WatchForFileToAppear "$c_git" 300;then export PATH=$r_opkg_path:$($c_sed "s|$r_opkg_path||"<<<"$PATH")
+return;fi;SetError;return;}
 RefreshScreenPidFile(){ [[ $r_screen_pid_pathfile != undefined ]]||return
 if IsDaemonCheck;then UpdatePidPathFile "$r_screen_pid_pathfile" $c_screen "$daemon_check_pathfile";else UpdatePidPathFile "$r_screen_pid_pathfile" $c_screen "$daemon_exec_pathfile";fi;}
 RefreshDaemonPidFile(){ [[ $daemon_pid_pathfile != undefined ]]||return
@@ -672,15 +673,15 @@ PauseForStartPid(){ IsNtError||return
 local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$wait_pid_start_seconds")
-if [[ $daemon_pidfile_is_managed_by_app = true ]];then if WatchForFileToAppear "$daemon_pid_pathfile" "$(CalcAdaptiveSeconds "$watch_pidfile_start_seconds")";then $$c_sleep 1;fi;fi
+if [[ $daemon_pidfile_is_managed_by_app = true ]];then if WatchForFileToAppear "$daemon_pid_pathfile" "$(CalcAdaptiveSeconds "$watch_pidfile_start_seconds")";then $c_sleep 1;fi;fi
 if IsRecheckDaemonAfterLaunch;then DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still alive"
-for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';fi;RefreshDaemonPidFile||return;}
 PauseForKillPid(){ local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$wait_pid_kill_seconds")
 if [[ $recheck_daemon_pid_after_kill = true ]];then DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") to confirm PID is still dead"
-for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';fi;! RefreshDaemonPidFile||return;}
 PauseForScreenLogFailedLaunch(){ local -i a
 local -i i
@@ -688,7 +689,7 @@ local -i wait_screen_update_seconds
 wait_screen_update_seconds=5
 a=$(CalcAdaptiveSeconds "$wait_screen_update_seconds")
 DisplayAndCommitProcessWaitToServiceLog "wait $a second$(Pluralise "$a") for screen log to be updated"
-for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,";done;DisplayAndCommitOutcomeToServiceLog 'done';}
 WatchForAnyInterfaceUp(){ local -i a
 local -i i
@@ -696,7 +697,7 @@ local interface_name
 interface_name=''
 a=$(CalcAdaptiveSeconds "$watch_interface_up_seconds")
 if ! IsAnyInterfaceUp;then DisplayAndCommitProcessWaitToServiceLog "watch for a network interface to become operational (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+(for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,"
 if IsAnyInterfaceUp;then Display OK
 CommitToServiceLog "found in $i second$(Pluralise "$i")"
@@ -711,7 +712,7 @@ local -i a
 local -i i
 a=$(CalcAdaptiveSeconds "$watch_pid_start_seconds")
 if [[ ! -s $daemon_pid_pathfile ]];then DisplayAndCommitProcessWaitToServiceLog "watch for daemon process name to appear (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+(for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,"
 if IsDaemonInScreen&&IsNtScreenActive;then DisplayAndCommitOutcomeToServiceLog abort
 DisplayAndCommitErrorToServiceLog 'screen session inactive: there has been a launch failure'
@@ -728,7 +729,7 @@ WatchForFileToAppear(){ ConfirmIsVarDefined 1 "${1:-}" "$e_nopfi"||return
 local -i a
 local -i i
 if [[ -n $2 ]];then a=$2;else a=30;fi;if [[ ! -e $1 ]];then DisplayAndCommitProcessWaitToServiceLog "watch for $1 to appear in filesystem (no-more than $a second$(Pluralise "$a"))"
-(for(( i = 1;i<= a;i++ ));do $$c_sleep 1
+(for(( i = 1;i<= a;i++ ));do $c_sleep 1
 DisplayWait "$i,"
 if [[ -e $1 ]];then Display OK
 CommitToServiceLog "visible after $i second$(Pluralise "$i")"
@@ -779,7 +780,6 @@ if IsReportLargerThanViewport "$report_pathfile";then IsGnuLessSupportHeaders&&[
 [[ $scrolltoend = true ]]&&options+=' +G';fi;[[ $linenumbers = true ]]&&options+=' --LINE-NUMBERS'
 LESSSECURE=1 $c_less $options --prompt "$r_prompt" "$report_pathfile"
 elif [[ $useropt_verbose = false &&-x $c_less ]];then $c_less "$report_pathfile"
-elif [[ $useropt_verbose = false &&-x $c_more ]];then $c_more "$report_pathfile"
 elif [[ $useropt_verbose = false &&-x $c_more ]];then $c_more "$report_pathfile"
 elif [[ -x /bin/cat ]];then [[ $linenumbers = true ]]&&options=' --number'
 /bin/cat $options "$report_pathfile";else echo -e "$(<"$report_pathfile")";fi;}
@@ -969,7 +969,7 @@ local d
 a=''
 b=''
 c=$'\n'
-d=$(/sbin/curl --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack"|tr '\0' '\n')
+d=$(/sbin/curl $curl_insecure_opt --fail --silent --show-error --location "https://$source_repo_domain/$source_repo_owner/$source_repo_project_name.git/info/refs?service=git-upload-pack"|tr '\0' '\n')
 while IFS= read -r a;do [[ $a =~ refs/tags/([^^{}]+)$ ]]&&b+="${BASH_REMATCH[1]}$c";done<<<"$d"
 eval "$source_repo_tag_scraper_rules"<<<"$b"|$c_sed '/^[[:space:]]*$/d'|/usr/bin/tail -n1;}
 parse_yaml(){ local fs
@@ -1130,7 +1130,7 @@ DisplayAndCommitOutcomeToServiceLog OK
 CommitDoneToServiceLog "responded in $c second$(Pluralise "$c")"
 return 0;;28)
 :;;7)
-$$c_sleep 1;;*):
+$c_sleep 1;;*):
 esac;(( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitOutcomeToServiceLog failed
@@ -1155,7 +1155,7 @@ return 0;;35)
 DisplayAndCommitToServiceLog 'TLS inactive'
 break;;28)
 :;;7)
-$$c_sleep 1;;*):
+$c_sleep 1;;*):
 esac;(( c++ ))
 DisplayWait "$c,"
 if(( c>= b ));then DisplayAndCommitToServiceLog failed
@@ -1181,7 +1181,7 @@ local a
 a=$(/bin/cut -d'/' -f3<<<"$1"|/bin/cut -d':' -f1)
 ConfirmIsVarDefined a "${a:-}" "$e_nourl"||return
 for(( n = 0;n<20;n++ ));do /bin/ping -c 1 -w 1 "$a"&&return 0
-$$c_sleep 5;done;return 1;} &>/dev/null
+$c_sleep 5;done;return 1;} &>/dev/null
 IsHaveSingleQuote(){ $c_grep "'"<<<"${1:-}";} &>/dev/null
 IsGnuLessSupportHeaders(){ local a
 a=$(GetGnuLessVersion)
@@ -1190,7 +1190,7 @@ IsReportLargerThanViewport(){ [[ -n ${1:-} &&-e $1 ]]||return
 local -i sess_columns
 local -i sess_rows
 local terminal_dimensions
-if [[ -x $qpkg_bin_path/stty ]]&&IsInTerminal;then terminal_dimensions=$($qpkg_bin_path/stty size)
+if [[ -x $c_stty ]]&&IsInTerminal;then terminal_dimensions=$($c_stty size)
 sess_rows=${terminal_dimensions% *}
 sess_columns=${terminal_dimensions#* };else sess_rows=40
 sess_columns=156;fi;(( $($c_wc -l<"$1")>= sess_rows||$(StripANSICodes "$(<"$1")"|$c_wc -L)>sess_columns ));}
@@ -1511,9 +1511,9 @@ printf '%s' "$a";} 2>/dev/null
 IsSU(){ if(( EUID != 0 ));then if [[ -x /usr/bin/sudo ]];then ShowAsError 'this utility must be run with superuser privileges. Try again as:'
 Display "${r_chars_sudo_prompt}$0 $r_user_args_raw">&2;else ShowAsError "this utility must be run as the 'admin' user. Please login via SSH as 'admin' and try again";fi;return 1;fi;return 0;}
 IsFuncExist(){ [[ -n ${1:-} &&$(type -t "$1") = function ]];}
-ShowUnsupportedAction(){ ShowAsError "specified action '$1' is unsupported by this service-script."
+ShowUnsupportedAction(){ ShowAsError "action '$1' is unsupported by this service-script."
 SetError
-CommitInfoToServiceLog "specified action '$1' is unsupported.";Display;ShowHelp;}
+CommitInfoToServiceLog "action '$1' is unsupported.";Display;ShowHelp;}
 CalcAdaptiveSeconds(){ local a
 local b
 local c

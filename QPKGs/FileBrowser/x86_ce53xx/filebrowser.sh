@@ -3,7 +3,7 @@
 #* Please don't edit this file directly, it was built and/or modified programmatically with the 'build-qpkgs.sh' script. (source: 'filebrowser.source')
 #*
 #* filebrowser.sh
-#*	  Copyright (C) 2017-2026 OneCD.
+#*	  Copyright (C) 2017-2027 OneCD.
 #*
 #* Contact:
 #*	  one.cd.only@gmail.com
@@ -36,9 +36,14 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=FileBrowser
-readonly r_service_script_version=261214
+readonly r_service_script_version=270102
 InitService(){ resolve_source_url=true
 run_daemon_in_screen_session=true
+check_port_name=UI
+source_repo_domain=github.com
+source_repo_owner=filebrowser
+source_repo_project_name=filebrowser
+source_repo_tag_scraper_rules='$c_sort -t"." -k1,1 -k2,2n -k3,3n'
 source_url_arch=386
 ui_listening_address=0.0.0.0
 ui_port=8641
@@ -51,10 +56,7 @@ daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 qpkg_backup_pathfile=$r_backup_path/$r_qpkg_name.config.tar.gz
 qpkg_config_pathfile=$qpkg_config_path/filebrowser.db
 qpkg_config_default_pathfile=$qpkg_config_pathfile.def
-export HOME=$qpkg_config_path
-source_asset_release_match=latest
-source_asset_filename_match=linux-${source_url_arch}-filebrowser.tar.gz$
-source_asset_url=https://api.github.com/repos/filebrowser/filebrowser/releases
+source_asset_filename_match=linux-${source_url_arch}-filebrowser.tar.gz
 daemon_launch_cmd="$daemon_exec_pathfile --database $qpkg_config_pathfile --address $ui_listening_address --port $ui_port --root /"
 get_ui_listening_address_cmd="echo $ui_listening_address"
 get_ui_port_cmd="echo $ui_port"

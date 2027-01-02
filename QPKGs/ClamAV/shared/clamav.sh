@@ -3,7 +3,7 @@
 #* Please don't edit this file directly, it was built and/or modified programmatically with the 'build-qpkgs.sh' script. (source: 'clamav.source')
 #*
 #* clamav.sh
-#*	  Copyright (C) 2017-2026 OneCD.
+#*	  Copyright (C) 2017-2027 OneCD.
 #*
 #* Contact:
 #*	  one.cd.only@gmail.com
@@ -36,7 +36,7 @@
 #*
 readonly r_user_args_raw=$*
 readonly r_qpkg_name=ClamAV
-readonly r_service_script_version=261227
+readonly r_service_script_version=270102
 InitService(){ qpkg_bin_path=$r_qpkg_path/bin
 daemon_pid_pathfile=$r_sys_run_path/$r_qpkg_name.pid
 readonly r_target_service_pathfile=/etc/init.d/antivirus.sh
