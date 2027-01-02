@@ -15,3 +15,7 @@ Test date: 2024-05-26
 		"Failed to build brotli"
 		"ERROR: Could not build wheels for brotli, which is required to install pyproject.toml-based projects"
 		-------------------------------------------------------------------------------------------------------------------------
+
+Test date: 2027-01-02
+
+	* Installation was very slow on i86 (~36 minutes)

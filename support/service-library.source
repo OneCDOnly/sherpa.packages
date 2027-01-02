@@ -2309,11 +2309,11 @@ WatchForGit()
 	fi
 
 	if WatchForFileToAppear "$c_git" 300; then
-# 		if IsVarDefined qpkg_bin_path; then
-# 			export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||" <<< "$PATH")
-# 		else
+#		if IsVarDefined qpkg_bin_path; then
+#			export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||" <<< "$PATH")
+#		else
 			export PATH=$r_opkg_path:$($c_sed "s|$r_opkg_path||" <<< "$PATH")
-# 		fi
+#		fi
 
 		return
 	fi
@@ -2826,8 +2826,8 @@ DisplayFileInViewport()
 
 	elif [[ $useropt_verbose = false && -x $c_less ]]; then
 		$c_less "$report_pathfile"
-# 	elif [[ $useropt_verbose = false && -x $c_more ]]; then
-# 		$c_more "$report_pathfile"
+#	elif [[ $useropt_verbose = false && -x $c_more ]]; then
+#		$c_more "$report_pathfile"
 	elif [[ $useropt_verbose = false && -x $c_more ]]; then		# At-least supports basic forward-scrolling pagination.
 		$c_more "$report_pathfile"
 	elif [[ -x /bin/cat ]]; then
