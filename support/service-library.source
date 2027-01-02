@@ -960,7 +960,7 @@ SetCmds()
 	# Don't include QNAP external commands (only one copy of these anyway): qpkg_cli, qpkg_service, getcfg, hal_app, rmcfg, setcfg
 	# Don't include external commands (OS versions are OK): openssl, python2
 
-	cmds=(7z awk basename curl date dd df dirname du find free grep jq ldd less md5sum more nice ping ps readlink renice screen sed sha1sum sleep sort stat tar tee timeout tmq uname unzip wc yq)
+	cmds=(7z awk basename curl date dd df dirname du find free grep jq ldd less md5sum more nice ping ps readlink renice screen sed sha1sum sleep sort stat stty tar tee timeout tmq uname unzip wc yq)
 
 	# Command assignment order-of-preference: QPKG GNU -> Entware GNU -> OS -> user.
 
@@ -1854,10 +1854,10 @@ InstallVirtualPythonPackages()
 
 		GetApplVersion
 
-		if [[ -x $qpkg_bin_path/find && $new_env = false && -s $r_appl_version_store_pathfile && $(< "$r_appl_version_store_pathfile") != "$appl_version" ]]; then
+		if [[ -x $c_find && $new_env = false && -s $r_appl_version_store_pathfile && $(< "$r_appl_version_store_pathfile") != "$appl_version" ]]; then
 			# Remove existing .pyc files to prevent runtime errors
 
-			DisplayRunAndLog 'clean Python bytecode files' "$qpkg_bin_path/find '$qpkg_repo_path' -type d -name '__pycache__' -print0 | /usr/bin/xargs -I {} -0 /bin/rm -rf '{}'
+			DisplayRunAndLog 'clean Python bytecode files' "$c_find '$qpkg_repo_path' -type d -name '__pycache__' -print0 | /usr/bin/xargs -I {} -0 /bin/rm -rf '{}'
 " log:failure-only
 		fi
 
@@ -2309,11 +2309,11 @@ WatchForGit()
 	fi
 
 	if WatchForFileToAppear "$c_git" 300; then
-		if IsVarDefined qpkg_bin_path; then
-			export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||" <<< "$PATH")
-		else
+# 		if IsVarDefined qpkg_bin_path; then
+# 			export PATH=$qpkg_bin_path:$r_opkg_path:$($c_sed "s|$qpkg_bin_path||;s|$r_opkg_path||" <<< "$PATH")
+# 		else
 			export PATH=$r_opkg_path:$($c_sed "s|$r_opkg_path||" <<< "$PATH")
-		fi
+# 		fi
 
 		return
 	fi
@@ -2780,7 +2780,7 @@ DisplayFileInViewport()
 	report_pathfile=$1
 	scrolltoend=false
 
-	shift															# Shift all arguments one position to the left.
+	shift														# Shift all arguments one position to the left.
 
 	b=("${@:-}")
 
@@ -2826,15 +2826,15 @@ DisplayFileInViewport()
 
 	elif [[ $useropt_verbose = false && -x $c_less ]]; then
 		$c_less "$report_pathfile"
-	elif [[ $useropt_verbose = false && -x $c_more ]]; then
-		$c_more "$report_pathfile"
+# 	elif [[ $useropt_verbose = false && -x $c_more ]]; then
+# 		$c_more "$report_pathfile"
 	elif [[ $useropt_verbose = false && -x $c_more ]]; then		# At-least supports basic forward-scrolling pagination.
 		$c_more "$report_pathfile"
 	elif [[ -x /bin/cat ]]; then
 		[[ $linenumbers = true ]] && options=' --number'
 
 		/bin/cat $options "$report_pathfile"
-	else															# And, when there's really no-better option ...
+	else														# And, when there's really no-better option ...
 		echo -e "$(< "$report_pathfile")"
 	fi
 
@@ -4927,8 +4927,8 @@ IsReportLargerThanViewport()
 	local -i sess_rows
 	local terminal_dimensions
 
-	if [[ -x $qpkg_bin_path/stty ]] && IsInTerminal; then
-		terminal_dimensions=$($qpkg_bin_path/stty size)
+	if [[ -x $c_stty ]] && IsInTerminal; then
+		terminal_dimensions=$($c_stty size)
 
 		sess_rows=${terminal_dimensions% *}
 		sess_columns=${terminal_dimensions#* }
